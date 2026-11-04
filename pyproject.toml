@@ -38,6 +38,11 @@ Issues = "https://github.com/erich-w/judge-calibrate/issues"
 [project.scripts]
 judgecal = "judgecal.cli:main"
 
+[project.optional-dependencies]
+anthropic = [
+    "anthropic>=1.0",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
