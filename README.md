@@ -177,6 +177,7 @@ Fail a build when the judge drifts:
 from judgecal.card import load_card
 from judgecal.gates import assert_judge_reliable
 
+
 def test_judge_is_trustworthy():
     assert_judge_reliable(load_card("judge_card.json"), min_kappa=0.6, max_position_flip=0.1)
 ```
