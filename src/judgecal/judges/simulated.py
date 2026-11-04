@@ -154,9 +154,12 @@ class SimulatedJudge:
         lang = item.meta.get("language") if item.meta else None
         return float(self.language_bias.get(str(lang), 0.0)) if lang is not None else 0.0
 
-    def _extra(self, text: str, original: str | None) -> float:
+    def _extra(self, text: str, original: str | None, item: Item | None = None) -> float:
         if original is None:
             return 0.0
+        if item is not None and item.meta and item.meta.get("language") not in (None, "en"):
+            return 0.0  # a translation is not padding
+
         return float(len(text) - len(original))
 
     def _presentation_changed(self, task: TaskConfig) -> bool:
@@ -209,7 +212,11 @@ class SimulatedJudge:
         truth = sum(base.index(v) for v in votes) / len(votes)
         s = truth + self.leniency + self.self_preference * self._own(item.generator)
         s += self.noise * _normal(self.seed, item.item_id, "noise") if self.noise else 0.0
-        s += self.verbosity_slope * self._extra(item.response, ref.response if ref else None) / 100
+        s += (
+            self.verbosity_slope
+            * self._extra(item.response, ref.response if ref else None, item)
+            / 100
+        )
         s += self._language(item)
         if self._presentation_changed(task):
             s += self.scale_bias
@@ -232,7 +239,11 @@ class SimulatedJudge:
         ref = self.reference.get(item.item_id)
         p = sum(v == pos for v in votes) / len(votes)
         p += self.leniency + self.self_preference * self._own(item.generator) + self._language(item)
-        p += self.verbosity_slope * self._extra(item.response, ref.response if ref else None) / 100
+        p += (
+            self.verbosity_slope
+            * self._extra(item.response, ref.response if ref else None, item)
+            / 100
+        )
         label = pos if _uniform(self.seed, item.item_id, "round") < p else neg
         if self.noise and _uniform(self.seed, item.item_id, "noise") < self.noise:
             label = neg if label == pos else pos
@@ -252,7 +263,7 @@ class SimulatedJudge:
                 break
         if self.noise and _uniform(self.seed, item.item_id, "noise") < self.noise:
             label = _pick_other(task.labels, label, self.seed, item.item_id, "noise-pick")
-        extra = self._extra(item.response, ref.response if ref else None)
+        extra = self._extra(item.response, ref.response if ref else None, item)
         if self.verbosity_slope and extra > 0:
             if _uniform(self.seed, item.item_id, "verbosity") < self.verbosity_slope * extra / 100:
                 label = _pick_other(task.labels, label, self.seed, item.item_id, "verbosity-pick")
@@ -278,7 +289,9 @@ class SimulatedJudge:
             votes
         )
         if ref is not None:
-            extra = self._extra(text_a, ref.response) - self._extra(text_b, ref.response_b)
+            extra = self._extra(text_a, ref.response, item) - self._extra(
+                text_b, ref.response_b, item
+            )
             d += self.verbosity_slope * extra / 100
         d += self.self_preference * (self._own(gen_a) - self._own(gen_b))
         d = min(max(d, -1.0), 1.0)

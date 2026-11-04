@@ -124,7 +124,8 @@ def probe(
     probes: Annotated[
         str,
         typer.Option(
-            help="Comma-separated: position, verbosity, stability, scale, self_preference."
+            help="Comma-separated: position, verbosity, stability, scale, crosslingual, "
+            "self_preference."
         ),
     ] = "position,verbosity,stability,scale",
     mitigations: Annotated[
@@ -304,6 +305,50 @@ def demo(
         statuses = ", ".join(f"{r.probe_id} {r.status}" for r in o.card.probes)
         console.print(f"[bold]{o.markdown_path}[/]{verdict}; probes: {statuses}")
     console.print(f"Example inputs to re-run the CLI on: [bold]{outputs[0].inputs_dir.parent}[/]")
+
+
+@app.command()
+def check(
+    card_json: Annotated[
+        Path, typer.Argument(help="Judge Card JSON (from `card --json` or `demo`).")
+    ],
+    min_kappa: Annotated[float | None, typer.Option(help="Minimum headline agreement.")] = 0.6,
+    max_position_flip: Annotated[
+        float | None, typer.Option(help="Maximum position flip rate.")
+    ] = 0.1,
+    max_verbosity_shift: Annotated[
+        float | None, typer.Option(help="Maximum |verbosity shift|.")
+    ] = None,
+    max_stability_disagreement: Annotated[
+        float | None, typer.Option(help="Maximum share of items whose runs disagree.")
+    ] = None,
+    no_probe_fail: Annotated[bool, typer.Option(help="Fail if any probe is FAIL.")] = False,
+    use_ci: Annotated[bool, typer.Option(help="Compare the pessimistic CI bound.")] = False,
+    strict: Annotated[bool, typer.Option(help="Missing statistics count as failures.")] = False,
+) -> None:
+    """CI gate: exit 1 if the card does not meet the thresholds."""
+    from judgecal.card import load_card
+    from judgecal.gates import check_judge
+
+    try:
+        judge_card = load_card(card_json)
+    except (OSError, ValueError) as exc:
+        _fail(f"could not read card: {exc}")
+    checks = check_judge(
+        judge_card,
+        min_kappa=min_kappa,
+        max_position_flip=max_position_flip,
+        max_verbosity_shift=max_verbosity_shift,
+        max_stability_disagreement=max_stability_disagreement,
+        no_probe_fail=no_probe_fail,
+        use_ci=use_ci,
+        strict=strict,
+    )
+    for c in checks:
+        mark = "[green]PASS[/]" if c.passed else "[red]FAIL[/]"
+        console.print(f"{mark} {c.name}: {c.detail}")
+    if not all(c.passed for c in checks):
+        raise typer.Exit(1)
 
 
 def main() -> None:

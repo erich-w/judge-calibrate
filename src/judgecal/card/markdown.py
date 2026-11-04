@@ -198,9 +198,7 @@ def _probes(card: JudgeCard) -> list[str]:
                 r.title,
                 STATUS_ICON[r.status],
                 r.headline_name or "—",
-                r.headline.fmt(
-                    signed=r.probe_id in {"verbosity", "scale", "self_preference", "crosslingual"}
-                )
+                r.headline.fmt(signed="shift" in r.headline_name or "gap" in r.headline_name)
                 if r.headline
                 else "—",
                 r.recommendation or "—",

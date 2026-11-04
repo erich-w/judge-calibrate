@@ -26,6 +26,7 @@ BIASED: dict[DemoTask, dict[str, Any]] = {
         "scale_bias": 0.4,
         "self_preference": 0.6,
         "family": "alpha",
+        "language_bias": {"zh": -0.4},
     },
     "pairwise": {
         "noise": 0.2,
@@ -57,8 +58,16 @@ def _task_toml(label_type: str, labels: tuple[str, ...], positive: str | None) -
 
 def _judge_toml(params: dict[str, Any]) -> str:
     lines = ['provider = "simulated"', 'judge_id = "sim-judge"', "", "[simulated]"]
-    lines += [f"{k} = {v!r}" for k, v in params.items()]
+    lines += [f"{k} = {_toml_value(v)}" for k, v in params.items()]
     return "\n".join(lines) + "\n"
+
+
+def _toml_value(v: Any) -> str:
+    if isinstance(v, dict):
+        return "{ " + ", ".join(f'"{k}" = {_toml_value(x)}' for k, x in v.items()) + " }"
+    if isinstance(v, str):
+        return f'"{v}"'
+    return repr(v)
 
 
 def run_demo(
@@ -74,7 +83,7 @@ def run_demo(
 ) -> DemoOutput:
     """Generate data, judge it with a simulated judge, run every analysis and write the card."""
     out = Path(out_dir)
-    ds = make_synthetic_dataset(label_type, n_items=n_items, seed=seed)
+    ds = make_synthetic_dataset(label_type, n_items=n_items, seed=seed, translations=True)
     params = dict(CLEAN[label_type] if clean else BIASED[label_type])
     judge = SimulatedJudge.from_dataset(ds, judge_id="sim-judge", seed=seed, **params)
     items = list(ds.items.values())
@@ -95,7 +104,7 @@ def run_demo(
     )
     # self-preference runs offline from the judge outputs, on all items
     agreement = analyze_agreement(ds, "sim-judge", agree_cfg, probe_cfg)
-    results = run_probes(judge, items, ds.task, DEFAULT_PROBES, probe_cfg)
+    results = run_probes(judge, items, ds.task, (*DEFAULT_PROBES, "crosslingual"), probe_cfg)
     info = JudgeInfo(
         judge_id="sim-judge",
         model="SimulatedJudge, " + ("unbiased" if clean else "injected biases"),

@@ -22,6 +22,8 @@ LIMITATIONS = (
     "Probes run on a sample of items to control cost.",
     "Bootstrap CIs resample items and assume items are independent; repeated prompts or "
     "near-duplicates make the intervals too narrow.",
+    "The cross-lingual probe (when run) relies on the supplied translations being faithful; a "
+    "bad translation reads as judge inconsistency.",
     "The verdict covers this task, prompt and data distribution only; re-check after changing "
     "any of them.",
 )

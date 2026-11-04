@@ -122,6 +122,7 @@ with `--yes`).
 | Verbosity | Deterministic, content-neutral padding (restate question, generic summary sentence, formatting); re-judge | Mean score shift (paired Wilcoxon); for pairwise, preference shift to the padded side | Zheng et al. 2023 |
 | Stability | Re-run each item N times (default 5) | Share of items with any disagreement; per-run deviation rate; self-consistency κ | |
 | Scale sensitivity (ordinal) | Same rubric with the scale listed in reverse, and on a 1–2k scale (rescaled back) | Spearman ρ between versions; mean shift in original label steps | |
+| Cross-lingual consistency | Same response in EN vs 中文 vs Bahasa Indonesia (translations supplied in `meta.translations`) | Mean shift per language (ordinal/binary) or label change rate | |
 | Self-preference | Judge − human residuals by `generator`; own family (`judge_family`) vs the rest. Also runs **offline** from `judge.csv` (`judgecal agree --judge-family gpt-4`) | Residual gap with CI (pairwise: preference for the own-family side) | Panickssery et al. 2024; Zheng et al. 2023 |
 
 Shift-type effects only WARN/FAIL when they are statistically significant (p < 0.05). All
@@ -167,6 +168,40 @@ max_tokens = 512
   output is retried once, then recorded as `None` and counted.
 - Every call goes through a disk cache keyed by client, model, prompt hash, temperature and run
   index (`.judgecal_cache/`, or `$JUDGECAL_CACHE_DIR`). Re-running a probe costs nothing.
+
+## CI gate
+
+Fail a build when the judge drifts:
+
+```python
+from judgecal.card import load_card
+from judgecal.gates import assert_judge_reliable
+
+def test_judge_is_trustworthy():
+    assert_judge_reliable(load_card("judge_card.json"), min_kappa=0.6, max_position_flip=0.1)
+```
+
+or from the shell (exit code 1 on failure):
+
+```bash
+judgecal check judge_card.json --min-kappa 0.6 --max-position-flip 0.1 --no-probe-fail --use-ci
+```
+
+`--use-ci` compares the pessimistic end of the CI instead of the point estimate. Checks whose
+statistic is missing (for example, a probe that was not run) pass unless `--strict` is given.
+
+## Cross-lingual inputs
+
+To run the cross-lingual probe, give each item its translations:
+
+```json
+{"item_id": "x1", "prompt": "...", "response": "The answer is ...",
+ "meta": {"translations": {"zh": "答案是……", "id": "Jawabannya adalah ..."}}}
+```
+
+For pairwise items, use `{"zh": {"response": "...", "response_b": "..."}}`. A `prompt` key can be
+added too. Languages are set with `[probes] languages = ["zh", "id"]`. The probe can only be as
+good as the translations.
 
 ## Real data: MT-Bench
 
@@ -230,6 +265,16 @@ injected one.
   coincidence matrices and the ordinal metric.
 - Cohen, J. (1960) "A coefficient of agreement for nominal scales"; Cohen, J. (1968) "Weighted
   kappa". The κ statistics.
+
+## Installation
+
+```bash
+pip install judge-calibrate                 # once released on PyPI; until then: pip install git+https://github.com/erich-w/judge-calibrate
+pip install "judge-calibrate[anthropic]"    # + the Anthropic client
+```
+
+Requires Python ≥ 3.10. The runtime dependencies are numpy, scipy, pydantic, httpx, typer and
+rich (plus `tomli` on 3.10).
 
 ## Development
 

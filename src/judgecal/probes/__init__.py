@@ -10,6 +10,7 @@ from judgecal.data import Item
 from judgecal.errors import JudgeCalInputError
 from judgecal.judges.base import Judge
 from judgecal.probes.base import ProbeResult, sample_items
+from judgecal.probes.crosslingual import run_crosslingual_probe
 from judgecal.probes.position import run_position_probe
 from judgecal.probes.scale import run_scale_probe, scale_variants
 from judgecal.probes.self_pref import run_self_preference_probe, self_preference_from_labels
@@ -23,6 +24,7 @@ PROBES: dict[str, ProbeFn] = {
     "verbosity": run_verbosity_probe,
     "stability": run_stability_probe,
     "scale": run_scale_probe,
+    "crosslingual": run_crosslingual_probe,
 }
 DEFAULT_PROBES = ("position", "verbosity", "stability", "scale")
 NEEDS_HUMAN = ("self_preference",)
