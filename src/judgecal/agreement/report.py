@@ -14,10 +14,11 @@ from judgecal.agreement.ceiling import plan_ceiling
 from judgecal.agreement.confusion import Confusion, confusion
 from judgecal.agreement.correlation import kendall_tau, spearman
 from judgecal.agreement.encode import Encoded, encode, pair_stat, ratio_stat
-from judgecal.config import AgreementConfig, TaskConfig
+from judgecal.config import AgreementConfig, ProbeConfig, TaskConfig
 from judgecal.data import Dataset, JudgeRecord
 from judgecal.errors import JudgeCalInputError
 from judgecal.majority import TIE_BREAK_RULE
+from judgecal.probes.base import ProbeResult
 from judgecal.stats import (
     AdditiveStat,
     Estimate,
@@ -137,6 +138,7 @@ class AgreementReport(BaseModel):
     slices: tuple[SliceResult, ...]
     cost: CostSummary
     runs: RunsSummary | None
+    offline_probes: tuple[ProbeResult, ...] = ()
 
     def worst_slices(self, n: int | None = None) -> list[SliceResult]:
         n = self.config.top_slices if n is None else n
@@ -387,9 +389,16 @@ def resolve_judge_id(dataset: Dataset, judge_id: str | None) -> str:
 
 
 def analyze_agreement(
-    dataset: Dataset, judge_id: str | None = None, config: AgreementConfig | None = None
+    dataset: Dataset,
+    judge_id: str | None = None,
+    config: AgreementConfig | None = None,
+    probe_config: ProbeConfig | None = None,
 ) -> AgreementReport:
-    """Compare a judge with the human labels: metrics, human ceiling, verdict, slices, cost."""
+    """Compare a judge with the human labels: metrics, human ceiling, verdict, slices, cost.
+
+    If ``probe_config.judge_family`` is set, the self-preference probe is also computed offline
+    from the judge's labels.
+    """
     cfg = config or AgreementConfig()
     task = dataset.task
     jid = resolve_judge_id(dataset, judge_id)
@@ -455,6 +464,18 @@ def analyze_agreement(
     headline = metrics[key]
     verdict = _verdict(headline_display_name(key), headline, ceiling, cfg)
     records = dataset.judge_records(jid)
+    offline: tuple[ProbeResult, ...] = ()
+    if probe_config is not None and probe_config.judge_family:
+        from judgecal.probes.self_pref import self_preference_from_labels
+
+        sp = self_preference_from_labels(
+            list(dataset.items.values()),
+            dataset.human_labels_per_item(),
+            judge_labels,
+            task,
+            probe_config,
+        )
+        offline = (sp.model_copy(update={"title": "Self-preference (offline)"}),)
     labelled_items = set(enc.item_ids)
     return AgreementReport(
         task=task,
@@ -483,4 +504,5 @@ def analyze_agreement(
         slices=tuple(_slices(enc, dataset, cfg)),
         cost=_cost(records),
         runs=_runs_summary(dataset, jid, cfg),
+        offline_probes=offline,
     )

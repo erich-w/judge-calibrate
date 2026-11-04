@@ -1,0 +1,7 @@
+# A cheap local judge through Ollama (https://ollama.com): `ollama pull llama3.1:8b`
+provider = "openai"
+model = "llama3.1:8b"
+base_url = "http://localhost:11434/v1"
+judge_id = "llama3.1-8b"
+temperature = 0.0
+max_tokens = 512

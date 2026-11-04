@@ -7,7 +7,8 @@ stability bias, and summarises the result in a one-page **Judge Card**.
 ![Judge Card produced by `judgecal demo` (top part)](docs/judge_card.png)
 
 *Top half of the card from `judgecal demo`: a simulated judge with known, injected biases (lenient,
-length-loving, unstable, scale-sensitive). The tool finds each of them.*
+length-loving, unstable, scale-sensitive, and favouring its own model family). The tool flags
+each of these.*
 
 ## Why
 
@@ -121,9 +122,26 @@ with `--yes`).
 | Verbosity | Deterministic, content-neutral padding (restate question, generic summary sentence, formatting); re-judge | Mean score shift (paired Wilcoxon); for pairwise, preference shift to the padded side | Zheng et al. 2023 |
 | Stability | Re-run each item N times (default 5) | Share of items with any disagreement; per-run deviation rate; self-consistency κ | |
 | Scale sensitivity (ordinal) | Same rubric with the scale listed in reverse, and on a 1–2k scale (rescaled back) | Spearman ρ between versions; mean shift in original label steps | |
+| Self-preference | Judge − human residuals by `generator`; own family (`judge_family`) vs the rest. Also runs **offline** from `judge.csv` (`judgecal agree --judge-family gpt-4`) | Residual gap with CI (pairwise: preference for the own-family side) | Panickssery et al. 2024; Zheng et al. 2023 |
 
 Shift-type effects only WARN/FAIL when they are statistically significant (p < 0.05). All
 thresholds live in `ProbeConfig` and are printed on the card.
+
+## Mitigations
+
+Both helpers wrap any judge and are judges themselves, so the probes and the agreement analysis
+work on them unchanged.
+
+| Helper | What it does | Cost |
+|---|---|---|
+| `SwapAggregatedJudge(judge)` | Judges a pair in both orders; disagreement becomes `tie` | 2 calls per item |
+| `MajorityVoteJudge(judge, n=5)` | Majority label over `n` samples (documented tie-break) | `n` calls per item |
+
+`judgecal probe ... --human human.csv --mitigations swap,majority` adds a **before → after**
+table to the card, showing agreement with humans on the probe sample with and without each
+mitigation. The demo card also shows the targeted bias before and after (flip rate, run
+disagreement). If `judge.csv` has repeated `run`s, the card compares the first run with the
+majority vote over runs at no extra cost.
 
 ## Judges
 
@@ -149,6 +167,15 @@ max_tokens = 512
   output is retried once, then recorded as `None` and counted.
 - Every call goes through a disk cache keyed by client, model, prompt hash, temperature and run
   index (`.judgecal_cache/`, or `$JUDGECAL_CACHE_DIR`). Re-running a probe costs nothing.
+
+## Real data: MT-Bench
+
+[`examples/mt_bench/`](examples/mt_bench/) converts the MT-Bench expert pairwise judgments
+(`lmsys/mt_bench_human_judgments`, CC-BY-4.0) into these input formats. It then checks
+GPT-4-as-judge against the experts offline, including a self-preference check, and probes a cheap
+local Ollama judge for position and verbosity bias. The data is downloaded at run time and never
+committed. The download was not possible in the sandbox where this repo was built, so that card
+is not reproduced here.
 
 ## Python API
 

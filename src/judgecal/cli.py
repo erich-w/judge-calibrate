@@ -68,18 +68,26 @@ def agree(
     n_bootstrap: Annotated[
         int | None, typer.Option(help="Override the number of bootstrap resamples.")
     ] = None,
+    judge_family: Annotated[
+        str | None,
+        typer.Option(
+            help="Judge's model family (substring of `generator`): offline self-preference."
+        ),
+    ] = None,
 ) -> None:
     """Offline agreement analysis: judge vs humans, against the human ceiling."""
     from judgecal.agreement import analyze_agreement
     from judgecal.io import load_configs, load_dataset
 
     try:
-        task_cfg, agree_cfg, _ = load_configs(task)
+        task_cfg, agree_cfg, probe_cfg = load_configs(task)
+        if judge_family is not None:
+            probe_cfg = probe_cfg.model_copy(update={"judge_family": judge_family})
         if n_bootstrap is not None:
             agree_cfg = agree_cfg.model_copy(update={"n_bootstrap": n_bootstrap})
         ds = load_dataset(task_cfg, human=human, judge=judge, items=items)
         with console.status("Computing agreement and bootstrap CIs..."):
-            report = analyze_agreement(ds, judge_id, agree_cfg)
+            report = analyze_agreement(ds, judge_id, agree_cfg, probe_cfg)
     except JudgeCalError as exc:
         _fail(str(exc))
     _write(out, report.model_dump_json(indent=2))
@@ -100,6 +108,8 @@ def agree(
         table.add_row("Judge vs same pool (LOAO)", report.ceiling.loao_judge.fmt())
         table.add_row("α drop, judge replaces a human", report.ceiling.alpha_drop.fmt(signed=True))
     console.print(table)
+    for r in report.offline_probes:
+        console.print(f"• [bold]{r.title}[/] [{STATUS_STYLE[r.status]}]{r.status}[/]: {r.summary}")
     console.print(f"Wrote [bold]{out}[/]")
 
 
@@ -112,8 +122,17 @@ def probe(
         Path | None, typer.Option(help="Human labels (needed for provider = simulated).")
     ] = None,
     probes: Annotated[
-        str, typer.Option(help="Comma-separated probes.")
+        str,
+        typer.Option(
+            help="Comma-separated: position, verbosity, stability, scale, self_preference."
+        ),
     ] = "position,verbosity,stability,scale",
+    mitigations: Annotated[
+        str,
+        typer.Option(
+            help="Before/after on the probe sample: swap and/or majority (needs --human)."
+        ),
+    ] = "",
     sample: Annotated[
         int | None, typer.Option(help="Items per probe (default from config: 100).")
     ] = None,
@@ -126,7 +145,8 @@ def probe(
     from judgecal.data import Dataset
     from judgecal.io import load_configs, load_human, load_items
     from judgecal.judges import LLMJudge, SimulatedJudge, build_judge, load_judge_config
-    from judgecal.probes import estimate_cost, run_probes
+    from judgecal.mitigation import compare_mitigations
+    from judgecal.probes import add_calls, estimate_cost, run_probes
 
     try:
         task_cfg, _, probe_cfg = load_configs(task)
@@ -139,7 +159,16 @@ def probe(
         jcfg = load_judge_config(judge_config)
         judge = build_judge(jcfg, ds)
         names = [p.strip() for p in probes.split(",") if p.strip()]
+        mit_names = [m.strip() for m in mitigations.split(",") if m.strip()]
+        if set(mit_names) - {"swap", "majority"}:
+            _fail("--mitigations accepts swap and/or majority")
+        if (mit_names or "self_preference" in names) and human is None:
+            _fail("self_preference and --mitigations need --human labels")
         est = estimate_cost(judge, list(item_map.values()), task_cfg, names, probe_cfg)
+        if mit_names:
+            n_sample = min(probe_cfg.sample_size, len(item_map))
+            per_item = 1 + 2 * ("swap" in mit_names) + 5 * ("majority" in mit_names)
+            est = add_calls(est, "mitigations", per_item * n_sample)
     except JudgeCalError as exc:
         _fail(str(exc))
     if isinstance(judge, SimulatedJudge):
@@ -154,7 +183,23 @@ def probe(
             raise typer.Exit(1)
     try:
         with console.status("Running probes..."):
-            results = run_probes(judge, list(item_map.values()), task_cfg, names, probe_cfg)
+            human_map = ds.human_labels_per_item() if ds.human else None
+            results = run_probes(
+                judge, list(item_map.values()), task_cfg, names, probe_cfg, human=human_map
+            )
+            mits = (
+                compare_mitigations(
+                    judge,
+                    list(item_map.values()),
+                    task_cfg,
+                    ds.human,
+                    which=mit_names,
+                    probe_config=probe_cfg,
+                    measure_bias=False,
+                )
+                if mit_names
+                else ()
+            )
     except JudgeCalError as exc:
         _fail(str(exc))
     info = JudgeInfo(
@@ -166,7 +211,9 @@ def probe(
         if isinstance(judge, SimulatedJudge)
         else {"temperature": jcfg.temperature},
     )
-    run = ProbeRun(judge=info, task=task_cfg, config=probe_cfg, results=tuple(results))
+    run = ProbeRun(
+        judge=info, task=task_cfg, config=probe_cfg, results=tuple(results), mitigations=mits
+    )
     _write(out, run.model_dump_json(indent=2))
     table = Table(title=f"Bias probes — {judge.judge_id}")
     for col in ("Probe", "Status", "Headline", "Value [95% CI]"):
@@ -181,6 +228,8 @@ def probe(
     console.print(table)
     for r in results:
         console.print(f"• [bold]{r.title}[/]: {r.summary}")
+    for m in mits:
+        console.print(f"• {m.name}: {m.metric} {m.before.fmt()} → {m.after.fmt()}")
     console.print(f"Wrote [bold]{out}[/]")
 
 

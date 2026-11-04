@@ -11,6 +11,7 @@ from judgecal.card.model import JudgeCard, JudgeInfo, MitigationResult, ProbeRun
 from judgecal.config import AgreementConfig, ProbeConfig
 from judgecal.io import write_human, write_items, write_judge
 from judgecal.judges import SimulatedJudge, judge_items
+from judgecal.mitigation import demo_mitigations
 from judgecal.probes import DEFAULT_PROBES, run_probes
 from judgecal.synthetic import make_synthetic_dataset
 
@@ -19,13 +20,21 @@ DemoTask = Literal["ordinal", "pairwise"]
 BIASED: dict[DemoTask, dict[str, Any]] = {
     "ordinal": {
         "noise": 0.75,
-        "leniency": 0.35,
+        "leniency": 0.2,
         "verbosity_slope": 0.25,
         "instability": 0.12,
         "scale_bias": 0.4,
+        "self_preference": 0.6,
+        "family": "alpha",
     },
-    "pairwise": {"noise": 0.2, "position_bias": 0.3, "verbosity_slope": 0.3, "instability": 0.08},
+    "pairwise": {
+        "noise": 0.2,
+        "position_bias": 0.3,
+        "verbosity_slope": 0.3,
+        "instability": 0.08,
+    },
 }
+JUDGE_FAMILY = "alpha"  # the simulated judge "belongs" to the alpha-* generators
 CLEAN: dict[DemoTask, dict[str, Any]] = {"ordinal": {"noise": 0.6}, "pairwise": {"noise": 0.15}}
 
 
@@ -42,6 +51,7 @@ def _task_toml(label_type: str, labels: tuple[str, ...], positive: str | None) -
     out = f'label_type = "{label_type}"\nlabels = [{quoted}]\n'
     if positive is not None:
         out += f'positive_label = "{positive}"\n'
+    out += f'\n[probes]\njudge_family = "{JUDGE_FAMILY}"\n'
     return out
 
 
@@ -80,8 +90,11 @@ def run_demo(
     (inputs / "judge.toml").write_text(_judge_toml(params), encoding="utf-8")
 
     agree_cfg = AgreementConfig(n_bootstrap=n_bootstrap, seed=seed)
-    probe_cfg = ProbeConfig(sample_size=sample_size, n_bootstrap=n_bootstrap, seed=seed)
-    agreement = analyze_agreement(ds, "sim-judge", agree_cfg)
+    probe_cfg = ProbeConfig(
+        sample_size=sample_size, n_bootstrap=n_bootstrap, seed=seed, judge_family=JUDGE_FAMILY
+    )
+    # self-preference runs offline from the judge outputs, on all items
+    agreement = analyze_agreement(ds, "sim-judge", agree_cfg, probe_cfg)
     results = run_probes(judge, items, ds.task, DEFAULT_PROBES, probe_cfg)
     info = JudgeInfo(
         judge_id="sim-judge",
@@ -90,7 +103,7 @@ def run_demo(
         params=params,
     )
     probe_run = ProbeRun(judge=info, task=ds.task, config=probe_cfg, results=tuple(results))
-    mitigations: tuple[MitigationResult, ...] = ()
+    mitigations: tuple[MitigationResult, ...] = demo_mitigations(ds, judge, agree_cfg, probe_cfg)
     card = build_card(
         agreement=agreement,
         probe_run=probe_run,

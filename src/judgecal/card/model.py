@@ -37,17 +37,6 @@ class JudgeInfo(BaseModel):
     params: dict[str, Any] = Field(default_factory=dict)
 
 
-class ProbeRun(BaseModel):
-    """Output of ``judgecal probe``: probe results plus the judge and config used."""
-
-    model_config = ConfigDict(frozen=True)
-
-    judge: JudgeInfo
-    task: TaskConfig
-    config: ProbeConfig
-    results: tuple[ProbeResult, ...]
-
-
 class MitigationResult(BaseModel):
     """Before/after comparison for one mitigation (e.g. order swapping, majority vote)."""
 
@@ -60,6 +49,18 @@ class MitigationResult(BaseModel):
     after: Estimate
     extra_calls_per_item: float
     notes: str = ""
+
+
+class ProbeRun(BaseModel):
+    """Output of ``judgecal probe``: probe results plus the judge and config used."""
+
+    model_config = ConfigDict(frozen=True)
+
+    judge: JudgeInfo
+    task: TaskConfig
+    config: ProbeConfig
+    results: tuple[ProbeResult, ...]
+    mitigations: tuple[MitigationResult, ...] = ()
 
 
 class JudgeCard(BaseModel):
@@ -76,7 +77,11 @@ class JudgeCard(BaseModel):
 
     @property
     def probes(self) -> tuple[ProbeResult, ...]:
-        return self.probe_run.results if self.probe_run else ()
+        """Live probe results plus offline ones (from the agreement report) not run live."""
+        live = self.probe_run.results if self.probe_run else ()
+        seen = {r.probe_id for r in live}
+        offline = self.agreement.offline_probes if self.agreement else ()
+        return live + tuple(r for r in offline if r.probe_id not in seen)
 
     def to_markdown(self) -> str:
         from judgecal.card.markdown import render_markdown
@@ -107,6 +112,8 @@ def build_card(
         else:
             assert agreement is not None
             judge = JudgeInfo(judge_id=agreement.judge_id)
+    if not mitigations and probe_run is not None:
+        mitigations = probe_run.mitigations
     kwargs: dict[str, Any] = {}
     if created is not None:
         kwargs["created"] = created

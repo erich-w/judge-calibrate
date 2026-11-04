@@ -1,0 +1,8 @@
+label_type = "pairwise"
+labels = ["A", "B", "tie"]
+name = "mt-bench-pairwise"
+criterion = "which response follows the user's instructions and answers the question better (helpfulness, relevance, accuracy, depth)"
+
+[probes]
+sample_size = 100
+judge_family = "gpt-4"   # for the offline self-preference check of the GPT-4 judge

@@ -187,12 +187,12 @@ def _agreement(a: AgreementReport) -> list[str]:
 
 
 def _probes(card: JudgeCard) -> list[str]:
-    run = card.probe_run
+    results = card.probes
     lines = ["", "## Bias probes", ""]
-    if run is None:
+    if not results:
         return [*lines, "Not run (probes need a live judge: `judgecal probe ...`)."]
     rows = []
-    for r in run.results:
+    for r in results:
         rows.append(
             [
                 r.title,
@@ -212,8 +212,10 @@ def _probes(card: JudgeCard) -> list[str]:
         f"- **{r.title}**: skipped — {r.summary}"
         if r.status == "SKIP"
         else f"- **{r.title}** ({r.n_items} items): {r.summary}"
-        for r in run.results
+        for r in results
     ]
+    if card.probe_run is None:
+        lines += ["", "Live probes not run (they need a judge: `judgecal probe ...`)."]
     return lines
 
 
