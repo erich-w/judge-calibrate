@@ -26,3 +26,5 @@ jobs:
         run: uv run mypy src
       - name: Tests
         run: uv run pytest -q
+      - name: Offline demo
+        run: uv run judgecal demo --quiet --out-dir judgecal_demo
