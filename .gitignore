@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+.judgecal_cache/
+judgecal_out/
+judgecal_demo/
+examples/mt_bench/data/
+examples/mt_bench/out/
