@@ -31,7 +31,14 @@ import numpy as np
 from judgecal.config import PAIRWISE_A, PAIRWISE_B, ProbeConfig, TaskConfig
 from judgecal.data import Item
 from judgecal.judges.base import Judge
-from judgecal.probes.base import ProbeResult, Recorder, sample_items, shift_status, skip
+from judgecal.probes.base import (
+    ProbeResult,
+    Recorder,
+    no_effect_advice,
+    sample_items,
+    shift_status,
+    skip,
+)
 from judgecal.stats import AdditiveStat, Estimate, FloatArray, bootstrap_additive
 
 PROBE_ID = "self_preference"
@@ -241,8 +248,8 @@ def self_preference_from_labels(
         recommendation=(
             "Use a judge from a different model family than the systems being compared, or a "
             "panel of judges from several families."
-            if status not in ("PASS", "SKIP")
-            else "No action needed."
+            if status != "PASS"
+            else no_effect_advice(est, config.self_pref_gap_warn)
         ),
         n_items=est.n,
         calls=int(acct.get("calls", 0)),

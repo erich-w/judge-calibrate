@@ -37,7 +37,7 @@ Notes: 202 items had a tied human majority (tie-break: Most frequent label; ties
 | Judge vs the same remaining pool (Cohen's κ) | 0.49 [0.44, 0.52] |
 | Judge − human (paired) | -0.03 [-0.07, +0.02] |
 | Pairwise human–human Cohen's κ, overlap-weighted (93 pairs) | 0.44 [0.37, 0.49] |
-| Krippendorff's α, human pool | 0.48 [0.45, 0.52] |
+| Krippendorff's α, human pool (items the judge scored) | 0.48 [0.45, 0.52] |
 | α with one human label per item swapped for the judge's | 0.48 [0.45, 0.52] |
 | α drop when the judge replaces a human | +0.00 [-0.03, +0.03] |
 

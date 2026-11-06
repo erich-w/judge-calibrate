@@ -145,7 +145,7 @@ def _agreement(a: AgreementReport) -> list[str]:
                 f"Pairwise human–human {m}, overlap-weighted ({c.n_pairs} pairs)",
                 c.human_pairwise.fmt(),
             ],
-            ["Krippendorff's α, human pool", c.alpha_humans.fmt()],
+            ["Krippendorff's α, human pool (items the judge scored)", c.alpha_humans.fmt()],
             ["α with one human label per item swapped for the judge's", c.alpha_replaced.fmt()],
             ["α drop when the judge replaces a human", c.alpha_drop.fmt(signed=True)],
         ]

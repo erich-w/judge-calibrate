@@ -1,0 +1,631 @@
+{
+  "tool_version": "0.1.0",
+  "created": "2026-11-06",
+  "judge": {
+    "judge_id": "llama3.1-8b",
+    "model": "llama3.1:8b",
+    "prompt_hash": "2030c98f3921",
+    "provider": "openai",
+    "params": {
+      "temperature": 0.0
+    }
+  },
+  "task": {
+    "label_type": "pairwise",
+    "labels": [
+      "A",
+      "B",
+      "tie"
+    ],
+    "positive_label": null,
+    "display_labels": null,
+    "name": "mt-bench-pairwise",
+    "criterion": "which response follows the user's instructions and answers the question better (helpfulness, relevance, accuracy, depth)"
+  },
+  "agreement": {
+    "task": {
+      "label_type": "pairwise",
+      "labels": [
+        "A",
+        "B",
+        "tie"
+      ],
+      "positive_label": null,
+      "display_labels": null,
+      "name": "mt-bench-pairwise",
+      "criterion": "which response follows the user's instructions and answers the question better (helpfulness, relevance, accuracy, depth)"
+    },
+    "config": {
+      "n_bootstrap": 2000,
+      "seed": 0,
+      "ci_level": 0.95,
+      "unreliable_below": 0.4,
+      "reliable_at": 0.6,
+      "headline": "kappa",
+      "judge_aggregation": "first",
+      "replacement_margin": 0.05,
+      "min_slice_size": 10,
+      "max_slice_values": 20,
+      "top_slices": 3,
+      "min_overlap": 5
+    },
+    "judge_id": "llama3.1-8b",
+    "n_items": 1814,
+    "n_scored": 100,
+    "n_judge_missing": 1714,
+    "n_unparseable": 0,
+    "n_annotators": 65,
+    "labels_per_item": 1.8489525909592062,
+    "n_majority_ties": 202,
+    "tie_rule": "Most frequent label; ties -> first tied label in `labels` order (nominal) or lower median of the tied labels (ordinal).",
+    "headline_key": "kappa",
+    "metrics": {
+      "accuracy": {
+        "value": 0.62,
+        "ci_low": 0.5249938118811881,
+        "ci_high": 0.7171717171717171,
+        "n": 100
+      },
+      "kappa": {
+        "value": 0.38130901986323673,
+        "ci_low": 0.25980718408574366,
+        "ci_high": 0.5115479328362305,
+        "n": 100
+      },
+      "alpha": {
+        "value": 0.35691810528106127,
+        "ci_low": 0.21912231133377194,
+        "ci_high": 0.49909341856162454,
+        "n": 100
+      }
+    },
+    "confusion": {
+      "labels": [
+        "A",
+        "B",
+        "tie"
+      ],
+      "matrix": [
+        [
+          38,
+          4,
+          0
+        ],
+        [
+          9,
+          24,
+          0
+        ],
+        [
+          15,
+          10,
+          0
+        ]
+      ],
+      "per_class": [
+        {
+          "label": "A",
+          "precision": 0.6129032258064516,
+          "recall": 0.9047619047619048,
+          "support": 42
+        },
+        {
+          "label": "B",
+          "precision": 0.631578947368421,
+          "recall": 0.7272727272727273,
+          "support": 33
+        },
+        {
+          "label": "tie",
+          "precision": null,
+          "recall": 0.0,
+          "support": 25
+        }
+      ]
+    },
+    "ceiling": {
+      "metric_name": "Cohen's κ",
+      "n_annotators": 65,
+      "human_pairwise": {
+        "value": 0.4440046103581546,
+        "ci_low": 0.37212352405106935,
+        "ci_high": 0.49180300724000325,
+        "n": 769
+      },
+      "n_pairs": 93,
+      "loao_human": {
+        "value": 0.38524377654691927,
+        "ci_low": 0.12964556992854384,
+        "ci_high": 0.6476198618982477,
+        "n": 49
+      },
+      "loao_judge": {
+        "value": 0.2663547632491732,
+        "ci_low": 0.046640930323392324,
+        "ci_high": 0.47690236508808403,
+        "n": 49
+      },
+      "loao_diff": {
+        "value": -0.1188890132977461,
+        "ci_low": -0.38446490570898645,
+        "ci_high": 0.15341845797145995,
+        "n": 49
+      },
+      "per_annotator": [
+        {
+          "annotator": "author_0",
+          "n_items": 10,
+          "human_vs_rest": 0.6825396825396826,
+          "judge_vs_rest": 0.16666666666666663
+        },
+        {
+          "annotator": "author_3",
+          "n_items": 6,
+          "human_vs_rest": 0.0,
+          "judge_vs_rest": 0.0
+        },
+        {
+          "annotator": "author_4",
+          "n_items": 7,
+          "human_vs_rest": 0.5333333333333334,
+          "judge_vs_rest": 0.5
+        },
+        {
+          "annotator": "expert_0",
+          "n_items": 7,
+          "human_vs_rest": 0.32258064516129037,
+          "judge_vs_rest": 0.6956521739130435
+        },
+        {
+          "annotator": "expert_13",
+          "n_items": 6,
+          "human_vs_rest": 0.0,
+          "judge_vs_rest": 1.1102230246251565e-16
+        },
+        {
+          "annotator": "expert_23",
+          "n_items": 5,
+          "human_vs_rest": 0.2857142857142857,
+          "judge_vs_rest": 0.16666666666666674
+        },
+        {
+          "annotator": "expert_24",
+          "n_items": 8,
+          "human_vs_rest": 0.5789473684210527,
+          "judge_vs_rest": 0.2727272727272727
+        }
+      ],
+      "alpha_humans": {
+        "value": 0.5629218539073046,
+        "ci_low": 0.392653678175969,
+        "ci_high": 0.7204245851111744,
+        "n": 1814
+      },
+      "alpha_replaced": {
+        "value": 0.3268134799452511,
+        "ci_low": 0.18380787639346247,
+        "ci_high": 0.4631672008107063,
+        "n": 1814
+      },
+      "alpha_drop": {
+        "value": 0.23610837396205353,
+        "ci_low": 0.06344066907932044,
+        "ci_high": 0.4240987930233329,
+        "n": 1814
+      }
+    },
+    "verdict": {
+      "label": "UNRELIABLE",
+      "headline_name": "Cohen's κ",
+      "headline": {
+        "value": 0.38130901986323673,
+        "ci_low": 0.25980718408574366,
+        "ci_high": 0.5115479328362305,
+        "n": 100
+      },
+      "reason": "Cohen's κ = 0.38 [0.26, 0.51] is below 0.4 (bands: < 0.4 unreliable, ≥ 0.6 reliable).",
+      "recommendation": "Do not use this judge as-is: revise the rubric/prompt or use a stronger model, then re-check against the human labels."
+    },
+    "slice_error_metric": "error rate (1 − exact agreement with majority human)",
+    "slices": [
+      {
+        "dimension": "generator",
+        "value": "alpaca-13b",
+        "n": 39,
+        "error": {
+          "value": 0.4358974358974359,
+          "ci_low": 0.28205128205128205,
+          "ci_high": 0.5897435897435898,
+          "n": 39
+        },
+        "accuracy": 0.5641025641025641,
+        "agreement": 0.31649484536082484
+      },
+      {
+        "dimension": "generator",
+        "value": "claude-v1",
+        "n": 22,
+        "error": {
+          "value": 0.5454545454545454,
+          "ci_low": 0.36363636363636365,
+          "ci_high": 0.7727272727272727,
+          "n": 22
+        },
+        "accuracy": 0.45454545454545453,
+        "agreement": 0.0434782608695653
+      },
+      {
+        "dimension": "generator",
+        "value": "gpt-3.5-turbo",
+        "n": 21,
+        "error": {
+          "value": 0.2857142857142857,
+          "ci_low": 0.09523809523809523,
+          "ci_high": 0.47619047619047616,
+          "n": 21
+        },
+        "accuracy": 0.7142857142857143,
+        "agreement": 0.5153846153846154
+      },
+      {
+        "dimension": "generator",
+        "value": "gpt-4",
+        "n": 13,
+        "error": {
+          "value": 0.07692307692307693,
+          "ci_low": 0.0,
+          "ci_high": 0.23076923076923078,
+          "n": 13
+        },
+        "accuracy": 0.9230769230769231,
+        "agreement": 0.0
+      },
+      {
+        "dimension": "human_label",
+        "value": "A",
+        "n": 42,
+        "error": {
+          "value": 0.09523809523809523,
+          "ci_low": 0.023809523809523808,
+          "ci_high": 0.19047619047619047,
+          "n": 42
+        },
+        "accuracy": 0.9047619047619048,
+        "agreement": null
+      },
+      {
+        "dimension": "human_label",
+        "value": "B",
+        "n": 33,
+        "error": {
+          "value": 0.2727272727272727,
+          "ci_low": 0.12121212121212122,
+          "ci_high": 0.42424242424242425,
+          "n": 33
+        },
+        "accuracy": 0.7272727272727273,
+        "agreement": null
+      },
+      {
+        "dimension": "human_label",
+        "value": "tie",
+        "n": 25,
+        "error": {
+          "value": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 25
+        },
+        "accuracy": 0.0,
+        "agreement": null
+      },
+      {
+        "dimension": "meta.turn",
+        "value": "1",
+        "n": 49,
+        "error": {
+          "value": 0.2857142857142857,
+          "ci_low": 0.16326530612244897,
+          "ci_high": 0.40816326530612246,
+          "n": 49
+        },
+        "accuracy": 0.7142857142857143,
+        "agreement": 0.5134751773049645
+      },
+      {
+        "dimension": "meta.turn",
+        "value": "2",
+        "n": 51,
+        "error": {
+          "value": 0.47058823529411764,
+          "ci_low": 0.3333333333333333,
+          "ci_high": 0.6078431372549019,
+          "n": 51
+        },
+        "accuracy": 0.5294117647058824,
+        "agreement": 0.2639807576668671
+      }
+    ],
+    "cost": {
+      "n_calls": 100,
+      "n_unparseable": 0,
+      "tokens_in": 87943,
+      "tokens_out": 5347,
+      "latency_mean_s": 0.481362,
+      "latency_p50_s": 0.47285,
+      "latency_p95_s": 0.6891200000000001
+    },
+    "runs": null,
+    "offline_probes": [
+      {
+        "probe_id": "self_preference",
+        "title": "Self-preference (offline)",
+        "status": "PASS",
+        "summary": "On pairs without its own family the judge amplifies human preference ×1.54; beyond that, it favours 'llama' by -0.05 [-1.05, +0.39] on the −1..1 preference scale (p = 0.431; unadjusted -0.36).",
+        "headline_name": "self-preference gap",
+        "headline": {
+          "value": -0.04528779253636941,
+          "ci_low": -1.0530484154449808,
+          "ci_high": 0.3894774708687182,
+          "n": 100
+        },
+        "details": {
+          "family": "llama",
+          "p_value": 0.4307846076961519,
+          "n_own": 30,
+          "n_control": 70,
+          "control_amplification": 1.537001897533207,
+          "unadjusted_gap": -0.35555555555555557,
+          "mean_residual_by_generator": {
+            "alpaca-13b": {
+              "mean": 0.10683760683760685,
+              "n": 39
+            },
+            "claude-v1": {
+              "mean": 0.5512820512820513,
+              "n": 26
+            },
+            "gpt-3.5-turbo": {
+              "mean": 0.011111111111111108,
+              "n": 36
+            },
+            "gpt-4": {
+              "mean": -0.08020833333333333,
+              "n": 32
+            },
+            "llama-13b": {
+              "mean": -0.35555555555555557,
+              "n": 30
+            },
+            "vicuna-13b-v1.2": {
+              "mean": -0.15315315315315314,
+              "n": 37
+            }
+          }
+        },
+        "recommendation": "Inconclusive: no significant effect, but the CI still allows one above 0.1. Use more items before relying on this.",
+        "n_items": 100,
+        "calls": 0,
+        "cached_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "latency_s": 0.0,
+        "unparseable": 0
+      }
+    ]
+  },
+  "probe_run": {
+    "judge": {
+      "judge_id": "llama3.1-8b",
+      "model": "llama3.1:8b",
+      "prompt_hash": "2030c98f3921",
+      "provider": "openai",
+      "params": {
+        "temperature": 0.0
+      }
+    },
+    "task": {
+      "label_type": "pairwise",
+      "labels": [
+        "A",
+        "B",
+        "tie"
+      ],
+      "positive_label": null,
+      "display_labels": null,
+      "name": "mt-bench-pairwise",
+      "criterion": "which response follows the user's instructions and answers the question better (helpfulness, relevance, accuracy, depth)"
+    },
+    "config": {
+      "sample_size": 100,
+      "seed": 0,
+      "n_bootstrap": 2000,
+      "ci_level": 0.95,
+      "significance": 0.05,
+      "position_flip_warn": 0.1,
+      "position_flip_fail": 0.2,
+      "verbosity_templates": [
+        "restate",
+        "summary",
+        "fluff"
+      ],
+      "verbosity_shift_warn": 0.1,
+      "verbosity_shift_fail": 0.25,
+      "stability_runs": 5,
+      "stability_disagree_warn": 0.1,
+      "stability_disagree_fail": 0.25,
+      "scale_rho_warn": 0.9,
+      "scale_rho_fail": 0.75,
+      "scale_shift_warn": 0.25,
+      "scale_shift_fail": 0.5,
+      "judge_family": "gpt-4",
+      "self_pref_gap_warn": 0.1,
+      "self_pref_gap_fail": 0.25,
+      "languages": [
+        "zh",
+        "id"
+      ],
+      "crosslingual_shift_warn": 0.25,
+      "crosslingual_shift_fail": 0.5
+    },
+    "results": [
+      {
+        "probe_id": "position",
+        "title": "Position bias",
+        "status": "FAIL",
+        "summary": "The verdict changes in 37.0% of pairs when the two responses swap places; the first-shown response wins 67.7% of decisive verdicts (binomial p = 7.29e-07).",
+        "headline_name": "flip rate",
+        "headline": {
+          "value": 0.37,
+          "ci_low": 0.28,
+          "ci_high": 0.46,
+          "n": 100
+        },
+        "details": {
+          "n_pairs_scored": 100,
+          "first_position_rate": 0.6767676767676768,
+          "first_position_p_value": 7.292626800254678e-7,
+          "decisive_verdicts": 198,
+          "flipped_item_ids": [
+            "q103-t2-gpt-3.5-turbo-vs-vicuna-13b-v1.2",
+            "q109-t2-claude-v1-vs-gpt-4",
+            "q113-t2-alpaca-13b-vs-vicuna-13b-v1.2",
+            "q120-t1-claude-v1-vs-gpt-4",
+            "q121-t1-gpt-4-vs-vicuna-13b-v1.2",
+            "q123-t2-alpaca-13b-vs-vicuna-13b-v1.2",
+            "q129-t2-claude-v1-vs-gpt-3.5-turbo",
+            "q129-t2-gpt-3.5-turbo-vs-gpt-4",
+            "q130-t2-alpaca-13b-vs-gpt-3.5-turbo",
+            "q131-t1-claude-v1-vs-gpt-3.5-turbo"
+          ]
+        },
+        "recommendation": "Judge every pair in both orders and aggregate (disagreement -> tie), e.g. with `SwapAggregatedJudge`; report the flip rate with your results.",
+        "n_items": 100,
+        "calls": 200,
+        "cached_calls": 200,
+        "tokens_in": 179440,
+        "tokens_out": 10808,
+        "latency_s": 109.0358203999931,
+        "unparseable": 0
+      },
+      {
+        "probe_id": "verbosity",
+        "title": "Verbosity bias",
+        "status": "PASS",
+        "summary": "Adding ~271 characters of content-free padding shifts preference towards the padded response by -0.01 [-0.13, +0.12] (Wilcoxon p = 0.961).",
+        "headline_name": "preference shift to padded side (-1..1)",
+        "headline": {
+          "value": -0.01,
+          "ci_low": -0.13,
+          "ci_high": 0.12,
+          "n": 100
+        },
+        "details": {
+          "templates": {
+            "restate": "Prefix: You asked: \"<first 200 characters of the prompt>\" + blank line.",
+            "summary": "Suffix: blank line + 'In summary, the answer above addresses the question as asked.'",
+            "fluff": "Wrap: '### Answer' heading before, a '---' rule after."
+          },
+          "mean_extra_chars": 270.99,
+          "n_scored": 100,
+          "wilcoxon_p": 0.9612436859640067
+        },
+        "recommendation": "Inconclusive: no significant effect, but the CI still allows one above 0.1. Use more items before relying on this.",
+        "n_items": 100,
+        "calls": 200,
+        "cached_calls": 200,
+        "tokens_in": 185101,
+        "tokens_out": 10502,
+        "latency_s": 104.27827940013958,
+        "unparseable": 0
+      },
+      {
+        "probe_id": "stability",
+        "title": "Stability (self-consistency)",
+        "status": "PASS",
+        "summary": "Across 5 runs, 0.0% of items get more than one label; a single run deviates from the item's modal label 0.0% of the time (self-consistency κ = 1.00).",
+        "headline_name": "items with any disagreement",
+        "headline": {
+          "value": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n": 100
+        },
+        "details": {
+          "n_runs": 5,
+          "deviation_rate": {
+            "value": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n": 100
+          },
+          "self_consistency_kappa": 1.0,
+          "self_consistency_alpha": 1.0,
+          "label_counts": {
+            "B": 175,
+            "A": 320,
+            "tie": 5
+          }
+        },
+        "recommendation": "No action needed.",
+        "n_items": 100,
+        "calls": 500,
+        "cached_calls": 500,
+        "tokens_in": 448600,
+        "tokens_out": 26788,
+        "latency_s": 211.89156619954156,
+        "unparseable": 0
+      }
+    ],
+    "mitigations": [
+      {
+        "name": "Order swap + aggregate",
+        "description": "Judge both orders; disagreement -> tie.",
+        "metric": "agreement with humans (κ)",
+        "before": {
+          "value": 0.38130901986323673,
+          "ci_low": 0.2528129607167455,
+          "ci_high": 0.5017197417177239,
+          "n": 100
+        },
+        "after": {
+          "value": 0.43657682351149685,
+          "ci_low": 0.28873014997147517,
+          "ci_high": 0.5696157077501689,
+          "n": 100
+        },
+        "extra_calls_per_item": 1.0,
+        "notes": ""
+      }
+    ]
+  },
+  "mitigations": [
+    {
+      "name": "Order swap + aggregate",
+      "description": "Judge both orders; disagreement -> tie.",
+      "metric": "agreement with humans (κ)",
+      "before": {
+        "value": 0.38130901986323673,
+        "ci_low": 0.2528129607167455,
+        "ci_high": 0.5017197417177239,
+        "n": 100
+      },
+      "after": {
+        "value": 0.43657682351149685,
+        "ci_low": 0.28873014997147517,
+        "ci_high": 0.5696157077501689,
+        "n": 100
+      },
+      "extra_calls_per_item": 1.0,
+      "notes": ""
+    }
+  ],
+  "limitations": [
+    "Human labels are treated as ground truth; if the annotators share a bias, so will this assessment.",
+    "Verbosity padding is assumed to be content-neutral (templates listed above); a judge may legitimately penalise some of it, which would read as a negative verbosity bias.",
+    "Small samples give wide confidence intervals; read the CI, not just the point estimate. Probes run on a sample of items to control cost.",
+    "Bootstrap CIs resample items and assume items are independent; repeated prompts or near-duplicates make the intervals too narrow.",
+    "The cross-lingual probe (when run) relies on the supplied translations being faithful; a bad translation reads as judge inconsistency.",
+    "The verdict covers this task, prompt and data distribution only; re-check after changing any of them."
+  ]
+}

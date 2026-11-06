@@ -223,6 +223,10 @@ moderately, so the band says "caution" for both. `replicate_paper.py` reproduces
 and expert/expert agreement figures in Table 5 of Zheng et al., vote counts included, so the
 converted data is faithful to the source.
 
+A cheap local judge fares worse. With `llama3.1:8b` through Ollama (100 items per probe,
+[`judge_card_llama.md`](examples/mt_bench/judge_card_llama.md)), the verdict is ❌ UNRELIABLE at
+κ = 0.38 [0.26, 0.51], and its verdict flips on 37% [28%, 46%] of pairs when the answers swap.
+
 ## Python API
 
 ```python

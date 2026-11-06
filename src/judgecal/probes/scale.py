@@ -14,7 +14,15 @@ from judgecal.agreement.correlation import spearman
 from judgecal.config import ProbeConfig, TaskConfig
 from judgecal.data import Item
 from judgecal.judges.base import Judge
-from judgecal.probes.base import ProbeResult, Recorder, Status, sample_items, skip, worst
+from judgecal.probes.base import (
+    ProbeResult,
+    Recorder,
+    Status,
+    no_effect_advice,
+    sample_items,
+    skip,
+    worst,
+)
 from judgecal.stats import (
     Estimate,
     FloatArray,
@@ -116,7 +124,7 @@ def run_scale_probe(
         "Anchor every scale point with a description in the rubric and keep the scale "
         "presentation fixed across experiments; do not compare scores across scale versions."
         if status != "PASS"
-        else "No action needed."
+        else no_effect_advice(headline, config.scale_shift_warn)
     )
     return ProbeResult(
         probe_id=PROBE_ID,

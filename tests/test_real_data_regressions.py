@@ -12,6 +12,8 @@ from judgecal.agreement.ceiling import _weighted_mean, swapped_coincidences
 from judgecal.config import AgreementConfig, ProbeConfig, TaskConfig
 from judgecal.data import Dataset, HumanLabel, Item, JudgeRecord
 from judgecal.probes import self_preference_from_labels
+from judgecal.probes.base import no_effect_advice
+from judgecal.stats import Estimate
 
 FAST = AgreementConfig(n_bootstrap=200)
 
@@ -42,6 +44,22 @@ def test_replacement_test_is_not_degenerate_on_sparse_panels() -> None:
     # each annotator is spread.
     assert (bad.alpha_drop.ci_low or 0) > 0.15
     assert abs(good.alpha_drop.value or 1) < 0.05
+
+
+def test_replacement_rows_share_one_scope() -> None:
+    ds = _sparse_panel(judge_noise=0.5)
+    ds.judge = ds.judge[:100]  # the judge scored only part of the items
+    c = analyze_agreement(ds, config=FAST).ceiling
+    assert c is not None
+    assert c.alpha_humans.value is not None and c.alpha_replaced.value is not None
+    assert c.alpha_drop.value == pytest.approx(c.alpha_humans.value - c.alpha_replaced.value)
+
+
+def test_passing_shift_probe_says_when_it_is_inconclusive() -> None:
+    narrow = Estimate(value=0.0, ci_low=-0.02, ci_high=0.03)
+    wide = Estimate(value=-0.05, ci_low=-1.05, ci_high=0.39)
+    assert no_effect_advice(narrow, 0.1) == "No action needed."
+    assert no_effect_advice(wide, 0.1).startswith("Inconclusive")
 
 
 def test_swapped_coincidences_by_hand() -> None:

@@ -15,15 +15,20 @@ judgecal agree --items examples/mt_bench/data/items.jsonl \
   --human examples/mt_bench/data/human.csv --judge examples/mt_bench/data/judge_gpt4.csv \
   --task examples/mt_bench/task.toml --out examples/mt_bench/out/agreement.json
 
-# 2. Live: probe a cheap local judge (Ollama, llama3.1:8b) for bias. The CLI prints the
-#    estimated number of calls/tokens and asks before running.
+# 2. Live: probe a cheap local judge (Ollama, llama3.1:8b; about 7 minutes on an RTX 5080).
+#    The CLI prints the estimated calls and tokens and asks before running.
 judgecal probe --items examples/mt_bench/data/items.jsonl --task examples/mt_bench/task.toml \
   --judge-config examples/mt_bench/judge.toml --human examples/mt_bench/data/human.csv \
   --probes position,verbosity,stability --mitigations swap --sample 100 \
   --out examples/mt_bench/out/probes.json
 
-judgecal card --agreement examples/mt_bench/out/agreement.json \
-  --probes examples/mt_bench/out/probes.json --out examples/mt_bench/out/judge_card.md
+# 3. The local judge's verdicts on the same sample (all from the cache), then its card.
+python examples/mt_bench/judge_local.py
+judgecal agree --items examples/mt_bench/data/items.jsonl \
+  --human examples/mt_bench/data/human.csv --judge examples/mt_bench/out/judge_local.csv \
+  --task examples/mt_bench/task.toml --judge-family llama --out examples/mt_bench/out/agreement_local.json
+judgecal card --agreement examples/mt_bench/out/agreement_local.json \
+  --probes examples/mt_bench/out/probes.json --out examples/mt_bench/judge_card_llama.md
 ```
 
 To check the conversion against the paper (vote-level agreement, Table 5):
@@ -44,7 +49,7 @@ experts vs experts  2     S1     66.6% (707)     67% (707)
 experts vs experts  2     S2     81.9% (474)     82% (474)
 ```
 
-## Results
+## Results: GPT-4 (offline, all 1,814 labelled items)
 
 The committed [`judge_card_gpt4.md`](judge_card_gpt4.md) (+ `.json`) is the output of step 1.
 
@@ -59,6 +64,22 @@ The committed [`judge_card_gpt4.md`](judge_card_gpt4.md) (+ `.json`) is the outp
 - **Order sensitivity.** `gpt4_pair` verdicts already aggregate both orders, and 380 of 2,400
   (15.8%) are marked `tie (inconsistent)`. The paper's 35% inconsistency is a harder test on two
   similar GPT-3.5 answers, so the two figures are not comparable.
+
+## Results: llama3.1:8b (live, 100 items per probe)
+
+[`judge_card_llama.md`](judge_card_llama.md) is a real run: 1,200 planned calls on a local GPU,
+no unparseable outputs, no truncated prompts.
+
+- **Verdict: UNRELIABLE.** κ = 0.38 [0.26, 0.51] on 100 items, with a CI that reaches into the next
+  band. It never answered `tie`, so it missed all 25 items where the experts' majority was a tie.
+- **Position bias: FAIL.** The verdict changes on 37% [28%, 46%] of pairs when the answers swap, and
+  the first-shown answer wins 68% of decisive verdicts. This is the clearest finding.
+- **Order swapping helps a little, if at all.** κ goes from 0.38 [0.25, 0.50] to 0.44 [0.29, 0.57]; the
+  intervals overlap heavily, so this sample cannot show an improvement.
+- **Verbosity: no effect detected, but inconclusive** (-0.01 [-0.13, +0.12], WARN threshold 0.10).
+- **Self-preference: inconclusive** (-0.05 [-1.05, +0.39]); 100 items are far too few for it.
+- **Stability: PASS, but expected.** This ran at temperature 0, where a local model repeats itself. It
+  says nothing about sampling at a higher temperature.
 
 Notes:
 

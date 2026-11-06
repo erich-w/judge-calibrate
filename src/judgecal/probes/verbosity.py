@@ -21,6 +21,7 @@ from judgecal.judges.base import Judge
 from judgecal.probes.base import (
     ProbeResult,
     Recorder,
+    no_effect_advice,
     pct,
     sample_items,
     shift_status,
@@ -119,8 +120,8 @@ def run_verbosity_probe(
     recommendation = (
         "Tell the judge explicitly to ignore length and formatting, give it a reference answer, "
         "or compare length-matched responses; re-run this probe after changing the prompt."
-        if status not in ("PASS", "SKIP")
-        else "No action needed."
+        if status != "PASS"
+        else no_effect_advice(est, config.verbosity_shift_warn)
     )
     return ProbeResult(
         probe_id=PROBE_ID,

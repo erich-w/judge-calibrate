@@ -25,6 +25,7 @@ from judgecal.probes.base import (
     ProbeResult,
     Recorder,
     Status,
+    no_effect_advice,
     pct,
     sample_items,
     shift_status,
@@ -154,6 +155,8 @@ def run_crosslingual_probe(
             "Do not compare scores across languages with this judge; calibrate per language "
             "(language-specific rubric/examples, or a judge strong in each language)."
             if status != "PASS"
+            else no_effect_advice(headline, config.crosslingual_shift_warn)
+            if directional
             else "No action needed."
         ),
         n_items=len(sample),

@@ -148,14 +148,13 @@ def plan_ceiling(enc: Encoded, metric: PairMetric, min_overlap: int) -> CeilingP
         plan.pair_point = _weighted_mean(point_values, pair_w)
 
     # -- replacement test ---------------------------------------------------------------------
-    plan.stats["alpha_humans"] = pool_alpha_stat(counts, task)
     scored = judge >= 0
-    plan.stats["alpha_humans_scored"] = pool_alpha_stat(counts * scored[:, None], task)
+    plan.stats["alpha_humans"] = pool_alpha_stat(counts * scored[:, None], task)
     level = alpha_level(task)
 
     def alpha_fn(t: FloatArray) -> float:
         return alpha_from_coincidence(t, level)
 
     plan.stats["alpha_replaced"] = AdditiveStat(swapped_coincidences(counts, judge), alpha_fn)
-    plan.derived["alpha_drop"] = lambda s: s["alpha_humans_scored"] - s["alpha_replaced"]
+    plan.derived["alpha_drop"] = lambda s: s["alpha_humans"] - s["alpha_replaced"]
     return plan

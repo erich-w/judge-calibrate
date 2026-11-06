@@ -78,6 +78,17 @@ def shift_status(
     return threshold_status(abs(shift), warn, fail)
 
 
+def no_effect_advice(estimate: Estimate | None, warn: float) -> str:
+    """Advice for a shift probe that passed: not detected is not the same as ruled out."""
+    if estimate is not None and estimate.ci_low is not None and estimate.ci_high is not None:
+        if max(abs(estimate.ci_low), abs(estimate.ci_high)) >= warn:
+            return (
+                f"Inconclusive: no significant effect, but the CI still allows one above {warn}. "
+                "Use more items before relying on this."
+            )
+    return "No action needed."
+
+
 def swap_pairwise(label: str | None) -> str | None:
     """Map a verdict given on swapped responses back to the original order (A<->B, tie stays)."""
     if label == PAIRWISE_A:
