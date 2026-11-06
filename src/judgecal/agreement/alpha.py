@@ -52,7 +52,7 @@ def unit_coincidences(counts: FloatArray) -> FloatArray:
     idx = np.arange(k)
     diag[:, idx, idx] = counts
     contrib = (outer - diag) * weight[:, None, None]
-    return contrib.reshape(counts.shape[0], k * k)
+    return np.asarray(contrib.reshape(counts.shape[0], k * k), dtype=np.float64)
 
 
 def distance_matrix(
