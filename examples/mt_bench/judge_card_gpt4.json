@@ -1,0 +1,768 @@
+{
+  "tool_version": "0.1.0",
+  "created": "2026-11-06",
+  "judge": {
+    "judge_id": "gpt-4",
+    "model": null,
+    "prompt_hash": null,
+    "provider": null,
+    "params": {}
+  },
+  "task": {
+    "label_type": "pairwise",
+    "labels": [
+      "A",
+      "B",
+      "tie"
+    ],
+    "positive_label": null,
+    "display_labels": null,
+    "name": "mt-bench-pairwise",
+    "criterion": "which response follows the user's instructions and answers the question better (helpfulness, relevance, accuracy, depth)"
+  },
+  "agreement": {
+    "task": {
+      "label_type": "pairwise",
+      "labels": [
+        "A",
+        "B",
+        "tie"
+      ],
+      "positive_label": null,
+      "display_labels": null,
+      "name": "mt-bench-pairwise",
+      "criterion": "which response follows the user's instructions and answers the question better (helpfulness, relevance, accuracy, depth)"
+    },
+    "config": {
+      "n_bootstrap": 2000,
+      "seed": 0,
+      "ci_level": 0.95,
+      "unreliable_below": 0.4,
+      "reliable_at": 0.6,
+      "headline": "kappa",
+      "judge_aggregation": "first",
+      "replacement_margin": 0.05,
+      "min_slice_size": 10,
+      "max_slice_values": 20,
+      "top_slices": 3,
+      "min_overlap": 5
+    },
+    "judge_id": "gpt-4",
+    "n_items": 1814,
+    "n_scored": 1814,
+    "n_judge_missing": 0,
+    "n_unparseable": 0,
+    "n_annotators": 65,
+    "labels_per_item": 1.8489525909592062,
+    "n_majority_ties": 202,
+    "tie_rule": "Most frequent label; ties -> first tied label in `labels` order (nominal) or lower median of the tied labels (ordinal).",
+    "headline_key": "kappa",
+    "metrics": {
+      "accuracy": {
+        "value": 0.6835722160970231,
+        "ci_low": 0.6620727673649394,
+        "ci_high": 0.7056229327453142,
+        "n": 1814
+      },
+      "kappa": {
+        "value": 0.5111806747463974,
+        "ci_low": 0.4790639833826865,
+        "ci_high": 0.543197461102889,
+        "n": 1814
+      },
+      "alpha": {
+        "value": 0.5102784234144487,
+        "ci_low": 0.4777402064114114,
+        "ci_high": 0.5422521600154827,
+        "n": 1814
+      }
+    },
+    "confusion": {
+      "labels": [
+        "A",
+        "B",
+        "tie"
+      ],
+      "matrix": [
+        [
+          569,
+          97,
+          137
+        ],
+        [
+          69,
+          475,
+          117
+        ],
+        [
+          76,
+          78,
+          196
+        ]
+      ],
+      "per_class": [
+        {
+          "label": "A",
+          "precision": 0.7969187675070029,
+          "recall": 0.7085927770859277,
+          "support": 803
+        },
+        {
+          "label": "B",
+          "precision": 0.7307692307692307,
+          "recall": 0.7186081694402421,
+          "support": 661
+        },
+        {
+          "label": "tie",
+          "precision": 0.43555555555555553,
+          "recall": 0.56,
+          "support": 350
+        }
+      ]
+    },
+    "ceiling": {
+      "metric_name": "Cohen's κ",
+      "n_annotators": 65,
+      "human_pairwise": {
+        "value": 0.4440046103581546,
+        "ci_low": 0.37212352405106935,
+        "ci_high": 0.49180300724000325,
+        "n": 769
+      },
+      "n_pairs": 93,
+      "loao_human": {
+        "value": 0.5138600871302444,
+        "ci_low": 0.46907724205429885,
+        "ci_high": 0.5495203746106108,
+        "n": 2488
+      },
+      "loao_judge": {
+        "value": 0.4867239024600146,
+        "ci_low": 0.44150505630448666,
+        "ci_high": 0.5224885794808694,
+        "n": 2488
+      },
+      "loao_diff": {
+        "value": -0.027136184670229824,
+        "ci_low": -0.07212023395481125,
+        "ci_high": 0.016063355244328097,
+        "n": 2488
+      },
+      "per_annotator": [
+        {
+          "annotator": "author_0",
+          "n_items": 150,
+          "human_vs_rest": 0.517005433688871,
+          "judge_vs_rest": 0.6095398902490502
+        },
+        {
+          "annotator": "author_1",
+          "n_items": 6,
+          "human_vs_rest": 0.2500000000000001,
+          "judge_vs_rest": 0.75
+        },
+        {
+          "annotator": "author_2",
+          "n_items": 73,
+          "human_vs_rest": 0.6618413433700058,
+          "judge_vs_rest": 0.6287765480107688
+        },
+        {
+          "annotator": "author_3",
+          "n_items": 74,
+          "human_vs_rest": 0.4534711964549484,
+          "judge_vs_rest": 0.3757155769810183
+        },
+        {
+          "annotator": "author_4",
+          "n_items": 156,
+          "human_vs_rest": 0.5150761579110973,
+          "judge_vs_rest": 0.37268002969562
+        },
+        {
+          "annotator": "author_5",
+          "n_items": 31,
+          "human_vs_rest": 0.37268128161888703,
+          "judge_vs_rest": 0.4028021015761821
+        },
+        {
+          "annotator": "author_6",
+          "n_items": 36,
+          "human_vs_rest": 0.5079726651480637,
+          "judge_vs_rest": 0.7154150197628459
+        },
+        {
+          "annotator": "expert_0",
+          "n_items": 102,
+          "human_vs_rest": 0.5140617796219455,
+          "judge_vs_rest": 0.5654290931223371
+        },
+        {
+          "annotator": "expert_1",
+          "n_items": 26,
+          "human_vs_rest": 0.3041362530413624,
+          "judge_vs_rest": 0.05339805825242727
+        },
+        {
+          "annotator": "expert_10",
+          "n_items": 30,
+          "human_vs_rest": 0.65,
+          "judge_vs_rest": 0.7014925373134329
+        },
+        {
+          "annotator": "expert_11",
+          "n_items": 36,
+          "human_vs_rest": 0.6679841897233202,
+          "judge_vs_rest": 0.664
+        },
+        {
+          "annotator": "expert_12",
+          "n_items": 38,
+          "human_vs_rest": 0.26507394766780445,
+          "judge_vs_rest": 0.5070754716981132
+        },
+        {
+          "annotator": "expert_13",
+          "n_items": 36,
+          "human_vs_rest": 0.40845070422535223,
+          "judge_vs_rest": 0.2627986348122866
+        },
+        {
+          "annotator": "expert_14",
+          "n_items": 24,
+          "human_vs_rest": 0.7538461538461538,
+          "judge_vs_rest": 0.8888888888888888
+        },
+        {
+          "annotator": "expert_15",
+          "n_items": 30,
+          "human_vs_rest": 0.4545454545454546,
+          "judge_vs_rest": 0.43925233644859807
+        },
+        {
+          "annotator": "expert_16",
+          "n_items": 30,
+          "human_vs_rest": 0.5238095238095237,
+          "judge_vs_rest": 0.4974874371859296
+        },
+        {
+          "annotator": "expert_17",
+          "n_items": 32,
+          "human_vs_rest": 0.5180722891566265,
+          "judge_vs_rest": 0.5259259259259259
+        },
+        {
+          "annotator": "expert_18",
+          "n_items": 8,
+          "human_vs_rest": 0.5675675675675675,
+          "judge_vs_rest": 0.3513513513513513
+        },
+        {
+          "annotator": "expert_19",
+          "n_items": 34,
+          "human_vs_rest": 0.489071038251366,
+          "judge_vs_rest": 0.5392953929539295
+        },
+        {
+          "annotator": "expert_2",
+          "n_items": 32,
+          "human_vs_rest": 0.6696165191740413,
+          "judge_vs_rest": 0.3021806853582555
+        },
+        {
+          "annotator": "expert_20",
+          "n_items": 32,
+          "human_vs_rest": 0.5126903553299492,
+          "judge_vs_rest": 0.47626841243862517
+        },
+        {
+          "annotator": "expert_21",
+          "n_items": 34,
+          "human_vs_rest": 0.5380434782608696,
+          "judge_vs_rest": 0.3994565217391305
+        },
+        {
+          "annotator": "expert_22",
+          "n_items": 29,
+          "human_vs_rest": 0.5,
+          "judge_vs_rest": 0.7111553784860558
+        },
+        {
+          "annotator": "expert_23",
+          "n_items": 28,
+          "human_vs_rest": 0.44000000000000006,
+          "judge_vs_rest": 0.6301886792452831
+        },
+        {
+          "annotator": "expert_24",
+          "n_items": 171,
+          "human_vs_rest": 0.4935144520477991,
+          "judge_vs_rest": 0.49648724041739845
+        },
+        {
+          "annotator": "expert_25",
+          "n_items": 35,
+          "human_vs_rest": 0.6037735849056605,
+          "judge_vs_rest": 0.6047678795483062
+        },
+        {
+          "annotator": "expert_26",
+          "n_items": 34,
+          "human_vs_rest": 0.6402116402116402,
+          "judge_vs_rest": 0.45744680851063824
+        },
+        {
+          "annotator": "expert_27",
+          "n_items": 36,
+          "human_vs_rest": 0.7400722021660651,
+          "judge_vs_rest": 0.48571428571428577
+        },
+        {
+          "annotator": "expert_28",
+          "n_items": 33,
+          "human_vs_rest": 0.6586206896551724,
+          "judge_vs_rest": 0.6006051437216339
+        },
+        {
+          "annotator": "expert_29",
+          "n_items": 40,
+          "human_vs_rest": 0.4916911045943304,
+          "judge_vs_rest": 0.3621013133208255
+        },
+        {
+          "annotator": "expert_3",
+          "n_items": 32,
+          "human_vs_rest": 0.49650349650349646,
+          "judge_vs_rest": 0.4444444444444444
+        },
+        {
+          "annotator": "expert_31",
+          "n_items": 34,
+          "human_vs_rest": 0.5612903225806452,
+          "judge_vs_rest": 0.47286821705426363
+        },
+        {
+          "annotator": "expert_32",
+          "n_items": 30,
+          "human_vs_rest": 0.45783132530120474,
+          "judge_vs_rest": 0.5488721804511278
+        },
+        {
+          "annotator": "expert_34",
+          "n_items": 26,
+          "human_vs_rest": 0.5398230088495575,
+          "judge_vs_rest": 0.5946547884187082
+        },
+        {
+          "annotator": "expert_35",
+          "n_items": 30,
+          "human_vs_rest": 0.21568627450980382,
+          "judge_vs_rest": 0.7474747474747475
+        },
+        {
+          "annotator": "expert_36",
+          "n_items": 31,
+          "human_vs_rest": 0.3630136986301371,
+          "judge_vs_rest": 0.38247011952191245
+        },
+        {
+          "annotator": "expert_37",
+          "n_items": 33,
+          "human_vs_rest": 0.4723837209302325,
+          "judge_vs_rest": 0.4993103448275862
+        },
+        {
+          "annotator": "expert_38",
+          "n_items": 36,
+          "human_vs_rest": 0.6179245283018868,
+          "judge_vs_rest": 0.6214953271028038
+        },
+        {
+          "annotator": "expert_39",
+          "n_items": 26,
+          "human_vs_rest": 0.4170403587443945,
+          "judge_vs_rest": 0.6517857142857143
+        },
+        {
+          "annotator": "expert_4",
+          "n_items": 30,
+          "human_vs_rest": 0.7101449275362319,
+          "judge_vs_rest": 0.6103896103896105
+        },
+        {
+          "annotator": "expert_40",
+          "n_items": 34,
+          "human_vs_rest": 0.4516129032258065,
+          "judge_vs_rest": 0.38101430429128735
+        },
+        {
+          "annotator": "expert_41",
+          "n_items": 30,
+          "human_vs_rest": 0.5783132530120482,
+          "judge_vs_rest": 0.4623655913978493
+        },
+        {
+          "annotator": "expert_42",
+          "n_items": 34,
+          "human_vs_rest": 0.636085626911315,
+          "judge_vs_rest": 0.6565656565656566
+        },
+        {
+          "annotator": "expert_43",
+          "n_items": 32,
+          "human_vs_rest": 0.3268608414239482,
+          "judge_vs_rest": 0.07246376811594202
+        },
+        {
+          "annotator": "expert_44",
+          "n_items": 36,
+          "human_vs_rest": 0.49367088607594944,
+          "judge_vs_rest": 0.5074626865671641
+        },
+        {
+          "annotator": "expert_45",
+          "n_items": 32,
+          "human_vs_rest": 0.5375722543352601,
+          "judge_vs_rest": 0.26224783861671475
+        },
+        {
+          "annotator": "expert_46",
+          "n_items": 24,
+          "human_vs_rest": 0.438961038961039,
+          "judge_vs_rest": 0.4973821989528796
+        },
+        {
+          "annotator": "expert_47",
+          "n_items": 25,
+          "human_vs_rest": 0.46300715990453467,
+          "judge_vs_rest": 0.20844327176781008
+        },
+        {
+          "annotator": "expert_48",
+          "n_items": 27,
+          "human_vs_rest": 0.5995762711864407,
+          "judge_vs_rest": 0.5423728813559323
+        },
+        {
+          "annotator": "expert_49",
+          "n_items": 36,
+          "human_vs_rest": 0.525179856115108,
+          "judge_vs_rest": 0.4519906323185011
+        },
+        {
+          "annotator": "expert_5",
+          "n_items": 28,
+          "human_vs_rest": 0.3359683794466404,
+          "judge_vs_rest": 0.4509803921568627
+        },
+        {
+          "annotator": "expert_50",
+          "n_items": 42,
+          "human_vs_rest": 0.2672176308539945,
+          "judge_vs_rest": 0.27586206896551735
+        },
+        {
+          "annotator": "expert_51",
+          "n_items": 33,
+          "human_vs_rest": 0.5925925925925926,
+          "judge_vs_rest": 0.37735849056603776
+        },
+        {
+          "annotator": "expert_53",
+          "n_items": 30,
+          "human_vs_rest": 0.6360485268630849,
+          "judge_vs_rest": 0.588336192109777
+        },
+        {
+          "annotator": "expert_54",
+          "n_items": 10,
+          "human_vs_rest": 0.3939393939393939,
+          "judge_vs_rest": 0.21875
+        },
+        {
+          "annotator": "expert_55",
+          "n_items": 32,
+          "human_vs_rest": 0.762962962962963,
+          "judge_vs_rest": 0.5555555555555556
+        },
+        {
+          "annotator": "expert_56",
+          "n_items": 30,
+          "human_vs_rest": 0.4787644787644788,
+          "judge_vs_rest": 0.12087912087912078
+        },
+        {
+          "annotator": "expert_57",
+          "n_items": 32,
+          "human_vs_rest": 0.627906976744186,
+          "judge_vs_rest": 0.5616438356164384
+        },
+        {
+          "annotator": "expert_6",
+          "n_items": 34,
+          "human_vs_rest": 0.4687500000000001,
+          "judge_vs_rest": 0.6453715775749674
+        },
+        {
+          "annotator": "expert_7",
+          "n_items": 42,
+          "human_vs_rest": 0.5930232558139534,
+          "judge_vs_rest": 0.6358381502890174
+        },
+        {
+          "annotator": "expert_8",
+          "n_items": 34,
+          "human_vs_rest": 0.20385674931129472,
+          "judge_vs_rest": 0.15994798439531865
+        },
+        {
+          "annotator": "expert_9",
+          "n_items": 67,
+          "human_vs_rest": 0.5665645216207016,
+          "judge_vs_rest": 0.415765608650157
+        }
+      ],
+      "alpha_humans": {
+        "value": 0.4848956965883726,
+        "ci_low": 0.4469502557430291,
+        "ci_high": 0.5226663101933081,
+        "n": 1814
+      },
+      "alpha_replaced": {
+        "value": 0.4846587637336186,
+        "ci_low": 0.4514733314354581,
+        "ci_high": 0.5164660379319478,
+        "n": 1814
+      },
+      "alpha_drop": {
+        "value": 0.00023693285475401282,
+        "ci_low": -0.029950505619020205,
+        "ci_high": 0.029606656624394462,
+        "n": 1814
+      }
+    },
+    "verdict": {
+      "label": "USE WITH CAUTION",
+      "headline_name": "Cohen's κ",
+      "headline": {
+        "value": 0.5111806747463974,
+        "ci_low": 0.4790639833826865,
+        "ci_high": 0.543197461102889,
+        "n": 1814
+      },
+      "reason": "Cohen's κ = 0.51 [0.48, 0.54] is between 0.4 and 0.6 (bands: < 0.4 unreliable, ≥ 0.6 reliable). Humans agree no better with each other (0.51 [0.47, 0.55]), so the limit may be the task or its labels rather than the judge.",
+      "recommendation": "The judge is about as good as another annotator on this task, but neither is precise: compare aggregates rather than single verdicts, and tighten the rubric if you need more."
+    },
+    "slice_error_metric": "error rate (1 − exact agreement with majority human)",
+    "slices": [
+      {
+        "dimension": "generator",
+        "value": "alpaca-13b",
+        "n": 582,
+        "error": {
+          "value": 0.2869415807560137,
+          "ci_low": 0.2508591065292096,
+          "ci_high": 0.32306701030927815,
+          "n": 582
+        },
+        "accuracy": 0.7130584192439863,
+        "agreement": 0.4661547587661481
+      },
+      {
+        "dimension": "generator",
+        "value": "claude-v1",
+        "n": 480,
+        "error": {
+          "value": 0.36041666666666666,
+          "ci_low": 0.31875,
+          "ci_high": 0.40625,
+          "n": 480
+        },
+        "accuracy": 0.6395833333333333,
+        "agreement": 0.40651801029159507
+      },
+      {
+        "dimension": "generator",
+        "value": "gpt-3.5-turbo",
+        "n": 408,
+        "error": {
+          "value": 0.35294117647058826,
+          "ci_low": 0.30637254901960786,
+          "ci_high": 0.39950980392156865,
+          "n": 408
+        },
+        "accuracy": 0.6470588235294118,
+        "agreement": 0.43083003952569177
+      },
+      {
+        "dimension": "generator",
+        "value": "gpt-4",
+        "n": 221,
+        "error": {
+          "value": 0.23076923076923078,
+          "ci_low": 0.17647058823529413,
+          "ci_high": 0.2895927601809955,
+          "n": 221
+        },
+        "accuracy": 0.7692307692307693,
+        "agreement": 0.13856618771018026
+      },
+      {
+        "dimension": "generator",
+        "value": "llama-13b",
+        "n": 123,
+        "error": {
+          "value": 0.3170731707317073,
+          "ci_low": 0.23577235772357724,
+          "ci_high": 0.3983739837398374,
+          "n": 123
+        },
+        "accuracy": 0.6829268292682927,
+        "agreement": 0.324175824175824
+      },
+      {
+        "dimension": "human_label",
+        "value": "A",
+        "n": 803,
+        "error": {
+          "value": 0.29140722291407223,
+          "ci_low": 0.2602739726027397,
+          "ci_high": 0.32503113325031135,
+          "n": 803
+        },
+        "accuracy": 0.7085927770859277,
+        "agreement": null
+      },
+      {
+        "dimension": "human_label",
+        "value": "B",
+        "n": 661,
+        "error": {
+          "value": 0.2813918305597579,
+          "ci_low": 0.2481089258698941,
+          "ci_high": 0.3146747352496218,
+          "n": 661
+        },
+        "accuracy": 0.7186081694402421,
+        "agreement": null
+      },
+      {
+        "dimension": "human_label",
+        "value": "tie",
+        "n": 350,
+        "error": {
+          "value": 0.44,
+          "ci_low": 0.38857142857142857,
+          "ci_high": 0.49142857142857144,
+          "n": 350
+        },
+        "accuracy": 0.56,
+        "agreement": null
+      },
+      {
+        "dimension": "meta.turn",
+        "value": "1",
+        "n": 910,
+        "error": {
+          "value": 0.31978021978021975,
+          "ci_low": 0.289010989010989,
+          "ci_high": 0.34945054945054943,
+          "n": 910
+        },
+        "accuracy": 0.6802197802197802,
+        "agreement": 0.5094930260988757
+      },
+      {
+        "dimension": "meta.turn",
+        "value": "2",
+        "n": 904,
+        "error": {
+          "value": 0.31305309734513276,
+          "ci_low": 0.2831858407079646,
+          "ci_high": 0.3440265486725664,
+          "n": 904
+        },
+        "accuracy": 0.6869469026548672,
+        "agreement": 0.5118771870241969
+      }
+    ],
+    "cost": {
+      "n_calls": 2400,
+      "n_unparseable": 0,
+      "tokens_in": null,
+      "tokens_out": null,
+      "latency_mean_s": null,
+      "latency_p50_s": null,
+      "latency_p95_s": null
+    },
+    "runs": null,
+    "offline_probes": [
+      {
+        "probe_id": "self_preference",
+        "title": "Self-preference (offline)",
+        "status": "WARN",
+        "summary": "On pairs without its own family the judge amplifies human preference ×1.15; beyond that, it favours 'gpt-4' by +0.17 [+0.09, +0.24] on the −1..1 preference scale (p = 0.001; unadjusted +0.24).",
+        "headline_name": "self-preference gap",
+        "headline": {
+          "value": 0.16980148161782482,
+          "ci_low": 0.09054766331109196,
+          "ci_high": 0.2432965154622286,
+          "n": 1814
+        },
+        "details": {
+          "family": "gpt-4",
+          "p_value": 0.0009995002498750624,
+          "n_own": 578,
+          "n_control": 1236,
+          "control_amplification": 1.1454620235810256,
+          "unadjusted_gap": 0.23765859284890417,
+          "mean_residual_by_generator": {
+            "alpaca-13b": {
+              "mean": -0.08697021764032072,
+              "n": 582
+            },
+            "claude-v1": {
+              "mean": 0.08902918069584738,
+              "n": 594
+            },
+            "gpt-3.5-turbo": {
+              "mean": -0.06324975417895773,
+              "n": 678
+            },
+            "gpt-4": {
+              "mean": 0.23765859284890428,
+              "n": 578
+            },
+            "llama-13b": {
+              "mean": -0.11789416257501363,
+              "n": 611
+            },
+            "vicuna-13b-v1.2": {
+              "mean": -0.04225071225071225,
+              "n": 585
+            }
+          }
+        },
+        "recommendation": "Use a judge from a different model family than the systems being compared, or a panel of judges from several families.",
+        "n_items": 1814,
+        "calls": 0,
+        "cached_calls": 0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "latency_s": 0.0,
+        "unparseable": 0
+      }
+    ]
+  },
+  "probe_run": null,
+  "mitigations": [],
+  "limitations": [
+    "Human labels are treated as ground truth; if the annotators share a bias, so will this assessment.",
+    "Verbosity padding is assumed to be content-neutral (templates listed above); a judge may legitimately penalise some of it, which would read as a negative verbosity bias.",
+    "Small samples give wide confidence intervals; read the CI, not just the point estimate. Probes run on a sample of items to control cost.",
+    "Bootstrap CIs resample items and assume items are independent; repeated prompts or near-duplicates make the intervals too narrow.",
+    "The cross-lingual probe (when run) relies on the supplied translations being faithful; a bad translation reads as judge inconsistency.",
+    "The verdict covers this task, prompt and data distribution only; re-check after changing any of them."
+  ]
+}

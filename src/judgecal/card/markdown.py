@@ -135,20 +135,26 @@ def _agreement(a: AgreementReport) -> list[str]:
         m = c.metric_name
         lines += ["", "### Human ceiling", ""]
         rows = [
-            [f"Human vs other humans, leave-one-annotator-out ({m})", c.loao_human.fmt()],
+            [
+                f"Human vs other humans, leave-one-annotator-out, item-weighted ({m})",
+                c.loao_human.fmt(),
+            ],
             [f"Judge vs the same remaining pool ({m})", c.loao_judge.fmt()],
             ["Judge − human (paired)", c.loao_diff.fmt(signed=True)],
-            [f"Mean pairwise human–human {m} ({c.n_pairs} pairs)", c.human_pairwise.fmt()],
+            [
+                f"Pairwise human–human {m}, overlap-weighted ({c.n_pairs} pairs)",
+                c.human_pairwise.fmt(),
+            ],
             ["Krippendorff's α, human pool", c.alpha_humans.fmt()],
-            ["α with one human swapped for the judge (mean)", c.alpha_replaced.fmt()],
+            ["α with one human label per item swapped for the judge's", c.alpha_replaced.fmt()],
             ["α drop when the judge replaces a human", c.alpha_drop.fmt(signed=True)],
         ]
         lines += _table(["Comparison", "Value [95% CI]"], rows)
         drop = c.alpha_drop
         if drop.value is not None:
-            if drop.ci_high is not None and drop.ci_high <= 0.05:
+            if drop.ci_high is not None and drop.ci_high <= a.config.replacement_margin:
                 msg = "Swapping a human for the judge does not lower α: on this data the judge behaves like another annotator."
-            elif drop.ci_low is not None and drop.ci_low > 0.05:
+            elif drop.ci_low is not None and drop.ci_low > a.config.replacement_margin:
                 msg = "Swapping a human for the judge lowers α noticeably: the judge does not yet behave like another annotator."
             else:
                 msg = "The replacement test is inconclusive at this sample size."
@@ -301,6 +307,8 @@ def _thresholds(card: JudgeCard) -> list[str]:
             "κ is quadratic-weighted for ordinal labels; α uses the ordinal metric for ordinal labels, nominal otherwise.",
             f"- **Majority label:** {card.agreement.tie_rule if card.agreement else ''}",
             f"- **Judge runs:** `{a_cfg.judge_aggregation}` run used per item.",
+            f"- **Replacement test:** an α drop within {a_cfg.replacement_margin} counts as "
+            "negligible.",
         ]
     if p_cfg is not None:
         ran = {r.probe_id for r in card.probes if r.status != "SKIP"}

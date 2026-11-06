@@ -50,7 +50,10 @@ def test_convert_canonicalises_order_and_maps_verdicts() -> None:
         _row(81, "gpt-4", "vicuna-13b", "model_b", "author_2"),  # duplicate vote, dropped
         _row(82, "claude-v1", "gpt-4", "model_a", "author_0", turn=2),
     ]
-    gpt4 = [_row(81, "vicuna-13b", "gpt-4", "model_b", ["gpt-4", "pair-v2"])]
+    gpt4 = [
+        _row(81, "vicuna-13b", "gpt-4", "model_b", "gpt4_pair"),
+        _row(82, "claude-v1", "gpt-4", "tie (inconsistent)", "gpt4_pair", turn=2),
+    ]
     items, labels, judge, stats = mod.convert(human, gpt4)
     by_id = {it.item_id: it for it in items}
     assert set(by_id) == {"q81-t1-gpt-4-vs-vicuna-13b", "q82-t2-claude-v1-vs-gpt-4"}
@@ -68,6 +71,8 @@ def test_convert_canonicalises_order_and_maps_verdicts() -> None:
     assert "second by claude-v1" in t2.response
     assert judge[0].label == "A"
     assert judge[0].judge_id == "gpt-4"
+    assert judge[1].label == "tie"
+    assert judge[1].raw_output == "tie (inconsistent)"
 
     task = TaskConfig(label_type="pairwise")
     ds = Dataset(task=task, items=by_id, human=labels, judge=judge)

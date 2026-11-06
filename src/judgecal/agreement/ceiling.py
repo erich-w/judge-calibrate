@@ -8,23 +8,33 @@ and the judge all have a label, compute agreement(``h``, pool) and agreement(jud
 are compared against the *same* pool on the *same* items. The ceiling is the mean over ``h`` of
 the human numbers; the judge's comparable number is the mean of the judge numbers.
 
-**Replacement test.** Krippendorff's alpha of the full human pool vs alpha when annotator ``h``
-is swapped for the judge (the judge's label takes ``h``'s place on the items ``h`` labelled).
-Averaged over ``h``. If alpha barely drops, the judge behaves like another annotator.
+The mean over annotators is weighted by items, so an annotator with
+six items does not count as much as one with two hundred (this matters on sparse panels).
+
+**Replacement test.** Krippendorff's alpha of the human pool vs alpha when, on each item, one
+human label is swapped for the judge's. The swap is taken in expectation over the item's
+labellers, so it needs no random draw. It works per item rather than per annotator on purpose:
+swapping one whole annotator out of a sparse panel touches few items, and the drop would be
+near zero by construction whatever the judge did. If alpha barely drops, the judge behaves
+like another annotator. Both alphas use the same items (those with a judge label).
 """
 
 from __future__ import annotations
 
 import itertools
 import math
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
 
+from judgecal.agreement.alpha import alpha_from_coincidence, unit_coincidences
 from judgecal.agreement.encode import (
     Encoded,
+    FloatArray,
+    IntArray,
     PairMetric,
+    alpha_level,
     onehot,
     pair_stat,
     pool_alpha_stat,
@@ -43,14 +53,36 @@ class CeilingPlan:
     derived: dict[str, Callable[[Mapping[str, float]], float]] = field(default_factory=dict)
     loao_annotators: list[tuple[str, int]] = field(default_factory=list)  # (annotator, n items)
     pairs: list[tuple[str, str, int]] = field(default_factory=list)
-    replaced: list[str] = field(default_factory=list)
     pairs_have_ci: bool = True
     pair_point: float = math.nan
 
 
-def _nanmean(values: list[float]) -> float:
-    finite = [v for v in values if math.isfinite(v)]
-    return float(np.mean(finite)) if finite else math.nan
+def _weighted_mean(values: Sequence[float], weights: Sequence[int]) -> float:
+    """Weighted mean of the defined values (an annotator's kappa can be undefined)."""
+    pairs = [(v, w) for v, w in zip(values, weights, strict=True) if math.isfinite(v)]
+    total = sum(w for _, w in pairs)
+    return sum(v * w for v, w in pairs) / total if total else math.nan
+
+
+def swapped_coincidences(counts: FloatArray, judge: IntArray) -> FloatArray:
+    """Per-item coincidences with one human label swapped for the judge's, in expectation.
+
+    Each labeller of an item is equally likely to be the one replaced. Items with no judge label
+    or fewer than two human labels contribute nothing.
+    """
+    n, k = counts.shape
+    out = np.zeros((n, k * k), dtype=np.float64)
+    m = counts.sum(axis=1)
+    ok = (judge >= 0) & (m >= 2)
+    judge_hot = onehot(judge, k)
+    for c in range(k):
+        mask = ok & (counts[:, c] > 0)
+        if not mask.any():
+            continue
+        swapped = counts[mask] + judge_hot[mask]
+        swapped[:, c] -= 1.0
+        out[mask] += (counts[mask, c] / m[mask])[:, None] * unit_coincidences(swapped)
+    return out
 
 
 def plan_ceiling(enc: Encoded, metric: PairMetric, min_overlap: int) -> CeilingPlan | None:
@@ -84,8 +116,9 @@ def plan_ceiling(enc: Encoded, metric: PairMetric, min_overlap: int) -> CeilingP
         plan.loao_annotators.append((ann, n_items))
 
     if loao_h:
-        plan.derived["ceiling"] = lambda s: _nanmean([s[x] for x in loao_h])
-        plan.derived["judge_loao"] = lambda s: _nanmean([s[x] for x in loao_j])
+        loao_w = [n for _, n in plan.loao_annotators]
+        plan.derived["ceiling"] = lambda s: _weighted_mean([s[x] for x in loao_h], loao_w)
+        plan.derived["judge_loao"] = lambda s: _weighted_mean([s[x] for x in loao_j], loao_w)
         plan.derived["loao_diff"] = lambda s: s["judge_loao"] - s["ceiling"]
 
     # -- human-human pairwise agreement ------------------------------------------------------------
@@ -97,6 +130,7 @@ def plan_ceiling(enc: Encoded, metric: PairMetric, min_overlap: int) -> CeilingP
             candidate_pairs.append((j1, a1, j2, a2, overlap))
     plan.pairs_have_ci = len(candidate_pairs) <= MAX_PAIRS_WITH_CI
     point_values = []
+    pair_w = [c[4] for c in candidate_pairs]
     for j1, a1, j2, a2, overlap in candidate_pairs:
         plan.pairs.append((a1, a2, overlap))
         stat = pair_stat(enc.human[:, j1], enc.human[:, j2], task, metric)
@@ -107,22 +141,21 @@ def plan_ceiling(enc: Encoded, metric: PairMetric, min_overlap: int) -> CeilingP
         else:
             point_values.append(stat.fn(stat.features.sum(axis=0)))
     if pair_names:
-        plan.derived["human_pairwise"] = lambda s: _nanmean([s[x] for x in pair_names])
-    plan.pair_point = _nanmean(point_values)
+        plan.derived["human_pairwise"] = lambda s: _weighted_mean(
+            [s[x] for x in pair_names], pair_w
+        )
+    if point_values:
+        plan.pair_point = _weighted_mean(point_values, pair_w)
 
-    # -- replacement test ---------------------------------------------------------------------------
+    # -- replacement test ---------------------------------------------------------------------
     plan.stats["alpha_humans"] = pool_alpha_stat(counts, task)
-    rep_names: list[str] = []
-    for j, ann in enumerate(enc.annotators):
-        own = enc.human[:, j]
-        if int((own >= 0).sum()) < min_overlap:
-            continue
-        swapped = counts - onehot(own, enc.k) + onehot(np.where(own >= 0, judge, -1), enc.k)
-        name = f"replaced:{ann}"
-        plan.stats[name] = pool_alpha_stat(swapped, task)
-        rep_names.append(name)
-        plan.replaced.append(ann)
-    if rep_names:
-        plan.derived["alpha_replaced"] = lambda s: _nanmean([s[x] for x in rep_names])
-        plan.derived["alpha_drop"] = lambda s: s["alpha_humans"] - s["alpha_replaced"]
+    scored = judge >= 0
+    plan.stats["alpha_humans_scored"] = pool_alpha_stat(counts * scored[:, None], task)
+    level = alpha_level(task)
+
+    def alpha_fn(t: FloatArray) -> float:
+        return alpha_from_coincidence(t, level)
+
+    plan.stats["alpha_replaced"] = AdditiveStat(swapped_coincidences(counts, judge), alpha_fn)
+    plan.derived["alpha_drop"] = lambda s: s["alpha_humans_scored"] - s["alpha_replaced"]
     return plan

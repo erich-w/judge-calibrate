@@ -3,8 +3,11 @@
 Dataset: ``lmsys/mt_bench_human_judgments`` on the Hugging Face Hub (licence CC-BY-4.0;
 splits ``human`` -- ~3.3K expert pairwise votes -- and ``gpt4_pair`` -- GPT-4 pairwise
 judgments on the same questions). Fields used: ``question_id``, ``model_a``, ``model_b``,
-``winner`` (``model_a`` / ``model_b`` / ``tie`` / ``tie (bothbad)``), ``judge``,
-``conversation_a`` / ``conversation_b`` (lists of ``{"role", "content"}``) and ``turn`` (1 or 2).
+``winner`` (``model_a`` / ``model_b`` / ``tie``, and in ``gpt4_pair`` also
+``tie (inconsistent)``: GPT-4 changed its verdict when the order was swapped), ``judge``,
+``conversation_a`` / ``conversation_b`` (always both turns, as ``{"role", "content"}`` lists) and
+``turn`` (1 or 2, the turn that was judged). ``gpt4_pair`` verdicts are already aggregated over
+both presentation orders; the original ``winner`` string is kept in ``raw_output``.
 
 The data is downloaded at run time and never committed (``examples/mt_bench/data/`` is
 gitignored). Re-check the dataset card for the licence and field names before publishing results.
@@ -59,12 +62,6 @@ def _render(conv: Iterable[Mapping[str, Any]], turn: int) -> tuple[str, str]:
     return prompt, response
 
 
-def _judge_name(judge: Any) -> str:
-    if isinstance(judge, (list, tuple)):
-        return "-".join(str(x) for x in judge)
-    return str(judge)
-
-
 def convert(
     human_rows: Iterable[Mapping[str, Any]], judge_rows: Iterable[Mapping[str, Any]] = ()
 ) -> tuple[list[Item], list[HumanLabel], list[JudgeRecord], dict[str, int]]:
@@ -105,7 +102,7 @@ def convert(
         if placed is None:
             continue
         item_id, verdict = placed
-        key = (item_id, _judge_name(row["judge"]))
+        key = (item_id, str(row["judge"]))
         if key in seen:
             stats["duplicate_human_vote"] += 1
             continue
@@ -122,7 +119,7 @@ def convert(
         jid = "gpt-4"  # all rows of the gpt4_pair split come from GPT-4 (pairwise prompt)
         run = runs[(item_id, jid)]
         runs[(item_id, jid)] += 1
-        judge.append(JudgeRecord(item_id, jid, verdict, run, raw_output=_judge_name(row["judge"])))
+        judge.append(JudgeRecord(item_id, jid, verdict, run, raw_output=str(row["winner"])))
     stats["items"] = len(items)
     stats["human_votes"] = len(human)
     stats["judge_votes"] = len(judge)

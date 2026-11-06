@@ -191,6 +191,11 @@ class AgreementConfig(BaseModel):
         "first",
         description="How to collapse repeated judge runs per item: lowest run index, or majority.",
     )
+    replacement_margin: float = Field(
+        0.05,
+        description="Alpha drop treated as negligible when the judge replaces a human: CI upper "
+        "bound below this -> behaves like an annotator; CI lower bound above -> does not.",
+    )
     min_slice_size: int = Field(10, ge=1)
     max_slice_values: int = Field(20, ge=1, description="Ignore meta fields with more values.")
     top_slices: int = Field(3, ge=1)

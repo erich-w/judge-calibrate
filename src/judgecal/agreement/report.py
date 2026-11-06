@@ -299,6 +299,14 @@ def _runs_summary(dataset: Dataset, judge_id: str, cfg: AgreementConfig) -> Runs
     )
 
 
+def _within_ceiling(ceiling: Ceiling) -> bool:
+    """The judge's leave-one-out agreement is at least the lower CI bound of the human ceiling."""
+    judge, human = ceiling.loao_judge.value, ceiling.loao_human
+    if judge is None or human.value is None:
+        return False
+    return judge >= (human.value if human.ci_low is None else human.ci_low)
+
+
 def _verdict(
     headline_name: str, headline: Estimate, ceiling: Ceiling | None, cfg: AgreementConfig
 ) -> Verdict:
@@ -322,20 +330,34 @@ def _verdict(
             "stronger model, then re-check against the human labels.",
         )
     if h < cfg.reliable_at:
+        reason = (
+            f"{headline_name} = {headline.fmt()} is between {cfg.unreliable_below} and "
+            f"{cfg.reliable_at} ({bands})."
+        )
+        recommendation = (
+            "Use for coarse comparisons only; report its agreement with humans alongside any "
+            "result and look at the worst slices below."
+        )
+        if ceiling is not None and _within_ceiling(ceiling):
+            reason += (
+                f" Humans agree no better with each other ({ceiling.loao_human.fmt()}), so the "
+                "limit may be the task or its labels rather than the judge."
+            )
+            recommendation = (
+                "The judge is about as good as another annotator on this task, but neither is "
+                "precise: compare aggregates rather than single verdicts, and tighten the rubric "
+                "if you need more."
+            )
         return Verdict(
             label="USE WITH CAUTION",
             headline_name=headline_name,
             headline=headline,
-            reason=f"{headline_name} = {headline.fmt()} is between {cfg.unreliable_below} and "
-            f"{cfg.reliable_at} ({bands}).",
-            recommendation="Use for coarse comparisons only; report its agreement with humans "
-            "alongside any result and look at the worst slices below.",
+            reason=reason,
+            recommendation=recommendation,
         )
     if ceiling is not None and ceiling.loao_human.value is not None:
-        lo = ceiling.loao_human.ci_low
-        lo = ceiling.loao_human.value if lo is None else lo
         jl = ceiling.loao_judge.value
-        if jl is not None and jl < lo:
+        if not _within_ceiling(ceiling):
             return Verdict(
                 label="USE WITH CAUTION",
                 headline_name=headline_name,

@@ -42,7 +42,7 @@ uv run judgecal card --out judge_card.md --json judge_card.json
 |---|---|
 | Verdict | `RELIABLE` / `USE WITH CAUTION` / `UNRELIABLE`, with the headline number, its CI and the human ceiling next to it |
 | Agreement | κ (quadratic-weighted for ordinal), Krippendorff's α, accuracy, Spearman/Kendall, mean signed error, confusion matrix, per-class precision/recall |
-| Human ceiling | Leave-one-annotator-out agreement (human vs other humans, judge vs the *same* pool), pairwise human κ, and the α **replacement test** |
+| Human ceiling | Leave-one-annotator-out agreement (human vs other humans, judge vs the *same* pool; annotators weighted by items), pairwise human κ, and the α **replacement test** (one human label per item swapped for the judge's) |
 | Bias probes | PASS/WARN/FAIL per probe with headline number, CI and a recommendation |
 | Worst slices | Top 3 slices by error (by generator, any `meta` field, human label class) |
 | Cost | Calls, unparseable outputs, tokens, latency |
@@ -123,7 +123,7 @@ with `--yes`).
 | Stability | Re-run each item N times (default 5) | Share of items with any disagreement; per-run deviation rate; self-consistency κ | |
 | Scale sensitivity (ordinal) | Same rubric with the scale listed in reverse, and on a 1–2k scale (rescaled back) | Spearman ρ between versions; mean shift in original label steps | |
 | Cross-lingual consistency | Same response in EN vs 中文 vs Bahasa Indonesia (translations supplied in `meta.translations`) | Mean shift per language (ordinal/binary) or label change rate | |
-| Self-preference | Judge − human residuals by `generator`; own family (`judge_family`) vs the rest. Also runs **offline** from `judge.csv` (`judgecal agree --judge-family gpt-4`) | Residual gap with CI (pairwise: preference for the own-family side) | Panickssery et al. 2024; Zheng et al. 2023 |
+| Self-preference | Judge − human residuals by `generator`; own family (`judge_family`) vs the rest. Also runs **offline** from `judge.csv` (`judgecal agree --judge-family gpt-4`) | Residual gap with CI. Pairwise: own-family preference beyond how much the judge amplifies human preference on pairs without its family, so a merely decisive judge is not flagged | Panickssery et al. 2024; Zheng et al. 2023 |
 
 Shift-type effects only WARN/FAIL when they are statistically significant (p < 0.05). All
 thresholds live in `ProbeConfig` and are printed on the card.
@@ -204,14 +204,24 @@ For pairwise items, use `{"zh": {"response": "...", "response_b": "..."}}`. A `p
 added too. Languages are set with `[probes] languages = ["zh", "id"]`. The probe can only be as
 good as the translations.
 
-## Real data: MT-Bench
+## Real data: GPT-4 as a judge on MT-Bench
 
-[`examples/mt_bench/`](examples/mt_bench/) converts the MT-Bench expert pairwise judgments
-(`lmsys/mt_bench_human_judgments`, CC-BY-4.0) into these input formats. It then checks
-GPT-4-as-judge against the experts offline, including a self-preference check, and probes a cheap
-local Ollama judge for position and verbosity bias. The data is downloaded at run time and never
-committed. The download was not possible in the sandbox where this repo was built, so that card
-is not reproduced here.
+[`examples/mt_bench/`](examples/mt_bench/) checks GPT-4's pairwise verdicts against the expert votes
+in `lmsys/mt_bench_human_judgments` (CC-BY-4.0; downloaded at run time, never committed). Full
+card: [`judge_card_gpt4.md`](examples/mt_bench/judge_card_gpt4.md).
+
+| | Result [95% CI] |
+|---|---|
+| Verdict | ⚠️ USE WITH CAUTION: κ = 0.51 [0.48, 0.54] on 1,814 items |
+| Human ceiling (human vs other humans) | 0.51 [0.47, 0.55]; GPT-4 vs the same pool 0.49 [0.44, 0.52] |
+| Replacing a human label with GPT-4's | α drop +0.00 [-0.03, +0.03]: behaves like another annotator |
+| Self-preference | ⚠️ favours GPT-4's own answers by +0.17 [+0.09, +0.24] on a −1..1 scale, beyond its general ×1.15 amplification of human preference |
+| Order sensitivity | Verdict changes when the two answers swap on 380 of 2,400 pairs (15.8%) |
+
+GPT-4 is about as reliable as one more expert here, but the experts themselves agree only
+moderately, so the band says "caution" for both. `replicate_paper.py` reproduces all eight GPT-4/expert
+and expert/expert agreement figures in Table 5 of Zheng et al., vote counts included, so the
+converted data is faithful to the source.
 
 ## Python API
 
@@ -287,7 +297,7 @@ uv run mypy src
 ```
 
 CI runs all of the above plus `judgecal demo` on Python 3.10–3.12. The README screenshot is the
-demo card rendered with `docs/render_card_html.py` and `docs/screenshot.js` (Playwright).
+demo card, rendered with `docs/render_card_html.py` and captured with headless Chrome.
 
 ## Licence
 

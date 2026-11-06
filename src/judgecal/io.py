@@ -184,7 +184,13 @@ def load_items(path: str | Path, task: TaskConfig | None = None) -> dict[str, It
             prompt=str(rec.get("prompt") or ""),
             response=str(rec.get("response") or ""),
             reference=_text(rec.get("reference")),
-            response_b=_text(rec.get("response_b")),
+            # In JSONL, "" is a real (empty) model answer; in CSV an empty cell means missing.
+            response_b=(
+                raw_b
+                if isinstance(raw_b := rec.get("response_b"), str)
+                and p.suffix.lower() in {".jsonl", ".ndjson"}
+                else _text(raw_b)
+            ),
             generator=_text(rec.get("generator")),
             generator_b=_text(rec.get("generator_b")),
             meta=meta,

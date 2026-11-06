@@ -57,6 +57,16 @@ def test_load_items_jsonl_and_csv(tmp_path: Path) -> None:
     assert load_items(csvp)["x1"].meta == {"domain": "science"}
 
 
+def test_empty_response_b_is_kept_in_jsonl_but_missing_in_csv(
+    tmp_path: Path, pairwise_task: TaskConfig
+) -> None:
+    jl = write(tmp_path / "e.jsonl", '{"item_id":"a","prompt":"","response":"x","response_b":""}\n')
+    assert load_items(jl, pairwise_task)["a"].response_b == ""
+    csvp = write(tmp_path / "e.csv", "item_id,prompt,response,response_b\na,p,x,\n")
+    with pytest.raises(JudgeCalInputError, match="response_b"):
+        load_items(csvp, pairwise_task)
+
+
 def test_items_validation(tmp_path: Path, pairwise_task: TaskConfig) -> None:
     dup = write(tmp_path / "dup.jsonl", '{"item_id":"a","prompt":"","response":""}\n' * 2)
     with pytest.raises(JudgeCalInputError, match=r"dup\.jsonl:2: duplicate item_id"):
