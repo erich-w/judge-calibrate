@@ -6,19 +6,26 @@ Install with ``pip install 'judge-calibrate[anthropic]'``. Credentials are resol
 
 Current Claude models do not accept sampling parameters (``temperature`` etc. return HTTP 400),
 so ``temperature`` is ignored here; repeated runs still differ because sampling is not greedy.
-Thinking is left adaptive and ``effort`` (default ``low``) controls depth; ``max_tokens`` must
-leave room for thinking, so keep it generous (default 2048 in the judge config).
+Thinking is left adaptive and ``effort`` (default ``low``) controls depth. Thinking counts against
+``max_tokens``, so a judge built from ``judge.toml`` defaults to ``DEFAULT_ANTHROPIC_MAX_TOKENS``;
+when building ``LLMJudge`` directly, pass that value. A response cut off at the limit warns, because
+it usually comes back unparseable and would otherwise only show up as a parse failure.
+
+Checked against the real SDK with mocked HTTP (``tests/test_judges.py``), not yet against the live
+API.
 """
 
 from __future__ import annotations
 
 import os
 import time
+import warnings
 from typing import Any
 
 from judgecal.judges.clients.base import Completion, JudgeCalClientError
 
 DEFAULT_ANTHROPIC_MODEL = "claude-haiku-5-5"
+DEFAULT_ANTHROPIC_MAX_TOKENS = 4096
 
 
 class AnthropicClient:
@@ -75,8 +82,15 @@ class AnthropicClient:
             for block in (response.content or [])
             if getattr(block, "type", None) == "text"
         )
-        if getattr(response, "stop_reason", None) == "refusal":
+        stop_reason = getattr(response, "stop_reason", None)
+        if stop_reason == "refusal":
             text = text or "(model refused)"
+        elif stop_reason == "max_tokens":
+            warnings.warn(
+                f"anthropic ({self._model}) stopped at max_tokens={max_tokens}; the label may be "
+                "missing. Raise max_tokens in judge.toml.",
+                stacklevel=2,
+            )
         usage = getattr(response, "usage", None)
         return Completion(
             text=text,

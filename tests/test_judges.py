@@ -213,7 +213,66 @@ def test_anthropic_client_with_injected_sdk() -> None:
     assert captured["system"] == "sys"
 
 
+def test_anthropic_client_through_real_sdk_with_mocked_http() -> None:
+    """The real SDK accepts our request and parses a response; no network is used."""
+    anthropic = pytest.importorskip("anthropic")
+    httpx2 = pytest.importorskip("httpx2")
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: Any) -> Any:
+        seen.append(json.loads(request.content))
+        return httpx2.Response(
+            200,
+            json={
+                "id": "msg_1",
+                "type": "message",
+                "role": "assistant",
+                "model": "claude-haiku-5-5",
+                "content": [
+                    {"type": "thinking", "thinking": "", "signature": "s"},
+                    {"type": "text", "text": '{"label": "B"}'},
+                ],
+                "stop_reason": "end_turn",
+                "stop_sequence": None,
+                "usage": {"input_tokens": 40, "output_tokens": 9},
+            },
+        )
+
+    sdk = anthropic.Anthropic(
+        api_key="test",
+        max_retries=0,
+        http_client=anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(handler)),
+    )
+    out = AnthropicClient("claude-haiku-5-5", client=sdk).complete(
+        "sys", "prompt", temperature=0.0, max_tokens=4096
+    )
+    assert out.text == '{"label": "B"}'
+    assert (out.tokens_in, out.tokens_out) == (40, 9)
+    assert seen[0]["max_tokens"] == 4096
+    assert seen[0]["output_config"] == {"effort": "low"}
+    assert "temperature" not in seen[0]
+
+
+def test_anthropic_client_warns_when_truncated() -> None:
+    response = SimpleNamespace(content=[], stop_reason="max_tokens", usage=None)
+    fake = SimpleNamespace(messages=SimpleNamespace(create=lambda **_: response))
+    client = AnthropicClient("m", client=fake)
+    with pytest.warns(UserWarning, match="max_tokens=8"):
+        out = client.complete("s", "p", temperature=None, max_tokens=8)
+    assert out.text == ""
+
+
 # -- config / factory -----------------------------------------------------------------------------
+
+
+def test_anthropic_max_tokens_default_leaves_room_for_thinking(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pytest.importorskip("anthropic")
+    monkeypatch.setattr("anthropic.Anthropic", lambda **_: SimpleNamespace())
+    assert build_judge(JudgeConfig(provider="anthropic", no_cache=True)).max_tokens == 4096
+    explicit = JudgeConfig(provider="anthropic", max_tokens=99, no_cache=True)
+    assert build_judge(explicit).max_tokens == 99
 
 
 def test_judge_config_and_factory(tmp_path: Path) -> None:
@@ -224,6 +283,7 @@ def test_judge_config_and_factory(tmp_path: Path) -> None:
     judge = build_judge(cfg)
     assert isinstance(judge, LLMJudge)
     assert judge.judge_id == "llama3"
+    assert judge.max_tokens == 512
     bad = write(tmp_path / "bad.toml", 'provider = "nope"\n')
     with pytest.raises(JudgeCalInputError, match="provider"):
         load_judge_config(bad)

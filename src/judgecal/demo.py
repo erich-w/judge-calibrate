@@ -89,7 +89,8 @@ def run_demo(
     items = list(ds.items.values())
     ds.judge = judge_items(judge, items, ds.task, runs=3)
 
-    inputs = out / "inputs" / label_type
+    suffix = f"{label_type}{'_clean' if clean else ''}"
+    inputs = out / "inputs" / suffix  # separate folders: --clean must not replace the biased inputs
     write_items(inputs / "items.jsonl", items)
     write_human(inputs / "human.csv", ds.human)
     write_judge(inputs / "judge.csv", ds.judge)
@@ -120,7 +121,6 @@ def run_demo(
         mitigations=mitigations,
         created=created,
     )
-    suffix = f"{label_type}{'_clean' if clean else ''}"
     md_path = out / f"judge_card_{suffix}.md"
     json_path = out / f"judge_card_{suffix}.json"
     out.mkdir(parents=True, exist_ok=True)

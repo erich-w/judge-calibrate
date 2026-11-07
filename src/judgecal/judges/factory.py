@@ -13,6 +13,8 @@ from judgecal.judges.base import Judge
 from judgecal.judges.cache import DiskCache
 from judgecal.judges.parse import OutputFormat
 
+DEFAULT_MAX_TOKENS = 512
+
 
 class JudgeConfig(BaseModel):
     """Judge settings. Unset model/base URL fall back to environment variables.
@@ -23,7 +25,7 @@ class JudgeConfig(BaseModel):
         model = "llama3.1:8b"        # or $JUDGECAL_MODEL
         base_url = "http://localhost:11434/v1"   # or $JUDGECAL_BASE_URL
         temperature = 0.0
-        max_tokens = 512
+        max_tokens = 512             # default: 512, or 4096 for anthropic (thinking counts)
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -33,7 +35,7 @@ class JudgeConfig(BaseModel):
     base_url: str | None = None
     judge_id: str | None = None
     temperature: float | None = 0.0
-    max_tokens: int = Field(512, ge=1)
+    max_tokens: int | None = Field(None, ge=1, description="Default depends on the provider.")
     effort: str | None = Field("low", description="Anthropic only: output_config.effort.")
     timeout_s: float = 120.0
     system_prompt: str | None = None
@@ -75,19 +77,24 @@ def build_judge(cfg: JudgeConfig, dataset: Dataset | None = None) -> Judge:
 
     client: ChatClient
     if cfg.provider == "anthropic":
-        from judgecal.judges.clients.anthropic import AnthropicClient
+        from judgecal.judges.clients.anthropic import (
+            DEFAULT_ANTHROPIC_MAX_TOKENS,
+            AnthropicClient,
+        )
 
         client = AnthropicClient(cfg.model, effort=cfg.effort, timeout_s=cfg.timeout_s)
+        max_tokens = cfg.max_tokens or DEFAULT_ANTHROPIC_MAX_TOKENS
     else:
         from judgecal.judges.clients.openai_compat import OpenAICompatClient
 
         client = OpenAICompatClient(cfg.model, cfg.base_url, timeout_s=cfg.timeout_s)
+        max_tokens = cfg.max_tokens or DEFAULT_MAX_TOKENS
     return LLMJudge(
         client,
         template=cfg.prompt_template,
         system=cfg.system_prompt or DEFAULT_SYSTEM,
         temperature=cfg.temperature,
-        max_tokens=cfg.max_tokens,
+        max_tokens=max_tokens,
         output=cfg.output,
         label_pattern=cfg.label_pattern,
         cache=None if cfg.no_cache else DiskCache(cfg.cache_dir),

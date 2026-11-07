@@ -26,8 +26,8 @@ uv run judgecal demo                 # biased simulated judge -> judgecal_demo/j
 uv run judgecal demo --clean         # unbiased simulated judge -> probes PASS
 ```
 
-The demo also writes its inputs to `judgecal_demo/inputs/{ordinal,pairwise}/`. Run the real
-workflow on them:
+The demo also writes its inputs to `judgecal_demo/inputs/{ordinal,pairwise}/` (`--clean`:
+`{ordinal,pairwise}_clean/`). Run the real workflow on the biased ones:
 
 ```bash
 D=judgecal_demo/inputs/ordinal
@@ -161,8 +161,10 @@ max_tokens = 512
 ```
 
 - `provider = "anthropic"` uses the official SDK (`uv sync --extra anthropic`, credentials from
-  `ANTHROPIC_API_KEY`). The model defaults to `claude-haiku-5-5`. Current Claude models reject
-  sampling parameters, so `temperature` is not sent.
+  `ANTHROPIC_API_KEY`). The model defaults to `claude-haiku-5-5` and `max_tokens` to 4096, because
+  thinking counts against it. Current Claude models reject sampling parameters, so `temperature`
+  is not sent. **Not yet run against the live API:** it is tested through the real SDK with mocked
+  HTTP only. Live runs so far used the OpenAI-compatible client with Ollama.
 - `provider = "simulated"` uses `SimulatedJudge` with the parameters in a `[simulated]` table.
 - Output is parsed strictly: a JSON `{"label": ...}` or a regex with one group. Unparseable
   output is retried once, then recorded as `None` and counted.

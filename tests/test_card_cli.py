@@ -56,6 +56,15 @@ def test_clean_demo_mostly_passes(tmp_path: Path) -> None:
         assert set(statuses) <= {"PASS", "SKIP"}, statuses
 
 
+def test_clean_demo_keeps_biased_inputs(tmp_path: Path) -> None:
+    kw = {"out_dir": tmp_path, "n_items": 30, "sample_size": 10, "n_bootstrap": 10}
+    biased = run_demo("ordinal", **kw)  # type: ignore[arg-type]
+    before = (biased.inputs_dir / "judge.toml").read_text(encoding="utf-8")
+    clean = run_demo("ordinal", clean=True, **kw)  # type: ignore[arg-type]
+    assert clean.inputs_dir != biased.inputs_dir
+    assert (biased.inputs_dir / "judge.toml").read_text(encoding="utf-8") == before
+
+
 def test_pairwise_demo_flags_position(tmp_path: Path) -> None:
     out = run_demo("pairwise", out_dir=tmp_path, n_items=150, sample_size=60, n_bootstrap=100)
     statuses = {r.probe_id: r.status for r in out.card.probes}
