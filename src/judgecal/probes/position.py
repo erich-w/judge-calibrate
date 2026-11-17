@@ -50,6 +50,20 @@ def run_position_probe(
         if flip and len(flipped_ids) < 10:
             flipped_ids.append(item.item_id)
 
+    if not flips:
+        # Nothing was scored in both orders (every verdict unparseable): that is not a PASS.
+        return ProbeResult(
+            probe_id=PROBE_ID,
+            title=TITLE,
+            status="SKIP",
+            summary=(
+                f"No pair of {len(sample)} got a parseable verdict in both orders, so the flip "
+                "rate could not be measured."
+            ),
+            recommendation="Fix the judge's output format (see the unparseable count) and rerun.",
+            n_items=len(sample),
+            **rec.accounting(),
+        )
     flip_est = bootstrap_mean(np.asarray(flips), config.n_bootstrap, config.seed, config.ci_level)
     first_rate = first_chosen / decisive if decisive else None
     p_first = binomial_test(first_chosen, decisive)

@@ -100,6 +100,16 @@ def test_position_skips_non_pairwise(ordinal: Dataset) -> None:
     assert res.status == "SKIP"
 
 
+def test_position_with_no_parseable_verdict_is_not_a_pass(pairwise: Dataset) -> None:
+    items = _items(pairwise)[:3]
+    judge = LLMJudge(FakeClient(["no verdict"] * 12))  # 3 pairs x 2 orders x 2 attempts
+    res = run_position_probe(judge, items, pairwise.task, CFG)
+    assert res.status == "SKIP"
+    assert res.headline is None
+    assert res.unparseable == 6
+    assert res.calls == 12
+
+
 # -- verbosity ----------------------------------------------------------------------------------
 
 
