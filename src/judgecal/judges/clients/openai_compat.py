@@ -15,6 +15,25 @@ DEFAULT_BASE_URL = "http://localhost:11434/v1"  # Ollama
 RETRY_STATUS = {408, 409, 429, 500, 502, 503, 504}
 
 
+def adapt_rejected_params(body: dict[str, Any], status: int, error_text: str) -> str | None:
+    """Rewrite ``body`` for a server that rejected one of its parameters; return what changed.
+
+    OpenAI's reasoning models reject ``max_tokens`` (they take ``max_completion_tokens``) and any
+    ``temperature`` but the default. Local servers (Ollama, vLLM, ...) accept both, so the body
+    is only changed when the server names the parameter in a 400/422 error.
+    """
+    if status not in (400, 422):
+        return None
+    text = error_text.lower()
+    if "max_tokens" in body and "max_completion_tokens" in text:
+        body["max_completion_tokens"] = body.pop("max_tokens")
+        return "max_tokens -> max_completion_tokens"
+    if "temperature" in body and "temperature" in text and "unsupported" in text:
+        del body["temperature"]
+        return "temperature dropped"
+    return None
+
+
 class OpenAICompatClient:
     """Minimal synchronous client with retries on 429/5xx and transport errors.
 
@@ -45,6 +64,9 @@ class OpenAICompatClient:
         self._http = httpx.Client(timeout=timeout_s, headers=headers, transport=transport)
         self.max_retries = max_retries
         self._sleep = sleep
+        # Parameter rewrites learnt from server errors (see adapt_rejected_params); applied to
+        # every later request so the error is paid for once per client, not once per call.
+        self.adaptations: list[str] = []
 
     @property
     def name(self) -> str:
@@ -67,9 +89,12 @@ class OpenAICompatClient:
         }
         if temperature is not None:
             body["temperature"] = temperature
+        self._apply_adaptations(body)
         url = f"{self.base_url}/chat/completions"
         last_error = "unknown error"
-        for attempt in range(self.max_retries + 1):
+        attempt = 0
+        adapted = 0
+        while attempt <= self.max_retries:
             start = time.perf_counter()
             try:
                 resp = self._http.post(url, json=body)
@@ -79,11 +104,23 @@ class OpenAICompatClient:
                 if resp.status_code == 200:
                     return self._parse(resp, time.perf_counter() - start)
                 last_error = f"HTTP {resp.status_code}: {resp.text[:300]}"
+                change = adapt_rejected_params(body, resp.status_code, resp.text)
+                if change is not None and adapted < 2:  # at most both known rewrites
+                    adapted += 1
+                    self.adaptations.append(change)
+                    continue  # resend at once; not a transient failure
                 if resp.status_code not in RETRY_STATUS:
                     break
             if attempt < self.max_retries:
                 self._sleep(min(2.0**attempt, 30.0))
+            attempt += 1
         raise JudgeCalClientError(f"{self.name} ({self._model}) failed: {last_error}")
+
+    def _apply_adaptations(self, body: dict[str, Any]) -> None:
+        if "max_tokens -> max_completion_tokens" in self.adaptations and "max_tokens" in body:
+            body["max_completion_tokens"] = body.pop("max_tokens")
+        if "temperature dropped" in self.adaptations:
+            body.pop("temperature", None)
 
     @staticmethod
     def _parse(resp: httpx.Response, latency: float) -> Completion:

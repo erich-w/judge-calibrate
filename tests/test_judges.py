@@ -198,6 +198,66 @@ def test_openai_compat_client_success_and_retry() -> None:
     assert seen[0]["temperature"] == 0.0
 
 
+def test_openai_compat_client_adapts_to_rejected_params() -> None:
+    """OpenAI reasoning models reject max_tokens and temperature=0 (error texts as returned)."""
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        seen.append(body)
+        if "max_tokens" in body:
+            return httpx.Response(
+                400,
+                json={
+                    "error": {
+                        "message": "Unsupported parameter: 'max_tokens' is not supported with "
+                        "this model. Use 'max_completion_tokens' instead.",
+                        "param": "max_tokens",
+                    }
+                },
+            )
+        if "temperature" in body:
+            return httpx.Response(
+                400,
+                json={
+                    "error": {
+                        "message": "Unsupported value: 'temperature' does not support 0 with "
+                        "this model. Only the default (1) value is supported.",
+                        "param": "temperature",
+                    }
+                },
+            )
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    slept: list[float] = []
+    client = OpenAICompatClient(
+        "m", "http://h", transport=httpx.MockTransport(handler), sleep=slept.append
+    )
+    assert client.complete("s", "p", temperature=0.0, max_tokens=8).text == "ok"
+    assert len(seen) == 3
+    assert seen[-1]["max_completion_tokens"] == 8
+    assert "max_tokens" not in seen[-1] and "temperature" not in seen[-1]
+    assert slept == []  # a rejected parameter is not a transient error: no backoff
+    # the rewrite is remembered, so later calls succeed first time
+    assert client.complete("s", "p2", temperature=0.0, max_tokens=8).text == "ok"
+    assert len(seen) == 4
+
+
+def test_openai_compat_client_does_not_adapt_unrelated_400() -> None:
+    calls: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(400, text="context length exceeded")
+
+    client = OpenAICompatClient(
+        "m", "http://h", transport=httpx.MockTransport(handler), sleep=lambda _: None
+    )
+    with pytest.raises(JudgeCalClientError, match="HTTP 400"):
+        client.complete("s", "p", temperature=0.0, max_tokens=8)
+    assert len(calls) == 1 and client.adaptations == []
+
+
 def test_openai_compat_client_errors(monkeypatch: pytest.MonkeyPatch) -> None:
     def bad(request: httpx.Request) -> httpx.Response:
         return httpx.Response(401, text="nope")
