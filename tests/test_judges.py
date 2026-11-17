@@ -136,6 +136,29 @@ def test_cache_hits_and_keys(tmp_path: Path, ordinal_task: TaskConfig) -> None:
     assert any((tmp_path / "c").rglob("*.json"))
 
 
+def test_cache_key_includes_client_params(tmp_path: Path, ordinal_task: TaskConfig) -> None:
+    class EffortClient(FakeClient):
+        def __init__(self, outputs: list[str], effort: str) -> None:
+            super().__init__(outputs)
+            self.effort = effort
+
+        def cache_params(self) -> dict[str, Any]:
+            return {"effort": self.effort}
+
+    cache = DiskCache(tmp_path / "c")
+    low = EffortClient(['{"label": "4"}'], "low")
+    assert LLMJudge(low, cache=cache).judge(ITEM, ordinal_task).label == "4"
+    # same model and prompt, different effort: must be a fresh call, not the cached verdict
+    high = EffortClient(['{"label": "2"}'], "high")
+    assert LLMJudge(high, cache=cache).judge(ITEM, ordinal_task).label == "2"
+    assert len(high.calls) == 1
+    # and the same effort again is served from the cache
+    again = EffortClient([], "low")
+    assert LLMJudge(again, cache=cache).judge(ITEM, ordinal_task).usage.cached_calls == 1
+    assert AnthropicClient("m", effort="high", client=object()).cache_params() == {"effort": "high"}
+    assert AnthropicClient("m", effort=None, client=object()).cache_params() == {}
+
+
 def test_prompt_hash_changes_with_template(ordinal_task: TaskConfig) -> None:
     a = LLMJudge(FakeClient([])).prompt_hash(ordinal_task)
     b = LLMJudge(FakeClient([]), template="{prompt} {response}").prompt_hash(ordinal_task)

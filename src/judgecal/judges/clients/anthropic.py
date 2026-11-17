@@ -59,6 +59,10 @@ class AnthropicClient:
     def model(self) -> str:
         return self._model
 
+    def cache_params(self) -> dict[str, Any]:
+        """Settings besides the prompt that change the output; part of the judge's cache key."""
+        return {"effort": self.effort} if self.effort else {}
+
     def complete(
         self, system: str, prompt: str, *, temperature: float | None, max_tokens: int
     ) -> Completion:

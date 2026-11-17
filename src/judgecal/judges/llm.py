@@ -79,6 +79,11 @@ class LLMJudge:
         prompt = self.render(item, task)
         usage = Usage()
         raw = ""
+        # Client settings that change the output (e.g. Anthropic `effort`). Only added to the key
+        # when a client declares some, so caches of clients without any stay valid.
+        params_fn = getattr(self.client, "cache_params", None)
+        client_params = params_fn() if callable(params_fn) else None
+        extra = {"client_params": client_params} if client_params else {}
         for attempt in range(MAX_ATTEMPTS):
             key = DiskCache.key(
                 client=self.client.name,
@@ -88,6 +93,7 @@ class LLMJudge:
                 max_tokens=self.max_tokens,
                 run=run,
                 attempt=attempt,
+                **extra,
             )
             cached = self.cache.get(key) if self.cache is not None else None
             if cached is not None:

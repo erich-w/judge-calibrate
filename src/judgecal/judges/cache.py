@@ -1,4 +1,5 @@
-"""On-disk cache for LLM calls, keyed by (client, model, prompt hash, temperature, run, attempt)."""
+"""On-disk cache for LLM calls, keyed by (client, model, prompt hash, temperature, max tokens,
+run, attempt) plus any output-changing settings the client declares via ``cache_params()``."""
 
 from __future__ import annotations
 
