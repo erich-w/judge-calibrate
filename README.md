@@ -3,6 +3,7 @@
 [![PyPI](https://img.shields.io/pypi/v/judge-calibrate)](https://pypi.org/project/judge-calibrate/)
 [![CI](https://github.com/erich-w/judge-calibrate/actions/workflows/ci.yml/badge.svg)](https://github.com/erich-w/judge-calibrate/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24787115.svg)](https://doi.org/10.5281/zenodo.24787115)
 
 **How much should you trust your LLM-as-judge?** `judge-calibrate` measures a judge's agreement
 with human labels against the human–human ceiling, probes it for position, verbosity, scale and
@@ -319,6 +320,7 @@ If `judge-calibrate` helps your work, please cite it (see [`CITATION.cff`](CITAT
   title   = {judge-calibrate: how much should you trust your LLM-as-judge?},
   year    = {2026},
   url     = {https://github.com/erich-w/judge-calibrate},
+  doi     = {10.5281/zenodo.24787115},
   version = {0.1.0}
 }
 ```

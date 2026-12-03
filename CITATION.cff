@@ -11,6 +11,7 @@ authors:
     alias: erich-w
 repository-code: "https://github.com/erich-w/judge-calibrate"
 license: MIT
+doi: 10.5281/zenodo.24787115
 version: 0.1.0
 date-released: "2026-12-03"
 keywords:
