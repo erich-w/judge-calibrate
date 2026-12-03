@@ -15,3 +15,7 @@ judgecal_out/
 judgecal_demo/
 examples/mt_bench/data/
 examples/mt_bench/out/
+
+# Local project notes (not part of the published repository)
+CLAUDE.md
+SPEC.md

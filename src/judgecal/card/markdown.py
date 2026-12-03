@@ -347,7 +347,7 @@ def _thresholds(card: JudgeCard) -> list[str]:
 
 
 def render_markdown(card: JudgeCard) -> str:
-    """Sections in the order of SPEC §8: header, verdict, agreement, probes, slices, cost,
+    """Sections in order: header, verdict, agreement, probes, slices, cost,
     thresholds/limitations (plus mitigations when present)."""
     lines = _header(card)
     if card.agreement is not None:

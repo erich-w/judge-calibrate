@@ -305,6 +305,12 @@ uv run mypy src
 CI runs all of the above plus `judgecal demo` on Python 3.10–3.12. The README screenshot is the
 demo card, rendered with `docs/render_card_html.py` and captured with headless Chrome.
 
+## How it was built
+
+Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer, working
+from a written specification, with tests, strict type checks and CI as the bar for every
+change. Commits written with Claude carry a `Co-Authored-By: Claude` trailer.
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).

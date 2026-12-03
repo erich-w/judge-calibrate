@@ -61,7 +61,7 @@ build-backend = "hatchling.build"
 packages = ["src/judgecal"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/judgecal", "tests", "README.md", "LICENSE", "SPEC.md"]
+include = ["src/judgecal", "tests", "README.md", "LICENSE"]
 
 [tool.uv]
 default-groups = ["dev"]
