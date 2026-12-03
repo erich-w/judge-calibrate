@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import io
+import sys
 from pathlib import Path
 from typing import Annotated, NoReturn
 
@@ -352,4 +354,13 @@ def check(
 
 
 def main() -> None:
+    """Console-script entry point.
+
+    Output redirected on Windows uses a legacy code page that cannot encode every character the
+    CLI prints (the progress spinner, arrows, kappa and alpha), so unencodable characters are
+    escaped instead of crashing the run.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="backslashreplace")
     app()

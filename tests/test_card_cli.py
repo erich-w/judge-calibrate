@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -164,3 +167,18 @@ def test_cli_demo_and_version(tmp_path: Path) -> None:
     assert res.exit_code == 0
     res = runner.invoke(app, ["demo", "--task", "bogus"])
     assert res.exit_code == 2
+
+
+@pytest.mark.parametrize("encoding", ["cp1252", "ascii"])
+def test_demo_survives_limited_output_encodings(tmp_path: Path, encoding: str) -> None:
+    # A subprocess gives the CLI a real, strict output stream, like a redirect on Windows does;
+    # FORCE_COLOR makes rich treat it as a terminal, so the progress spinner is drawn as well.
+    result = subprocess.run(
+        [sys.executable, "-c", "from judgecal.cli import main; main()", "demo", "--quiet"],
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONIOENCODING": encoding, "FORCE_COLOR": "1"},
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr.decode(encoding, "replace")
+    assert len(list((tmp_path / "judgecal_demo").glob("judge_card_*.md"))) == 2
