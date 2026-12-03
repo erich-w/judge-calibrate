@@ -286,8 +286,8 @@ injected one.
 ## Installation
 
 ```bash
-pip install judge-calibrate                 # once released on PyPI; until then: pip install git+https://github.com/erich-w/judge-calibrate
-pip install "judge-calibrate[anthropic]"    # + the Anthropic client
+pip install "judge-calibrate @ git+https://github.com/erich-w/judge-calibrate"
+pip install "judge-calibrate[anthropic] @ git+https://github.com/erich-w/judge-calibrate"   # + the Anthropic client
 ```
 
 Requires Python ≥ 3.10. The runtime dependencies are numpy, scipy, pydantic, httpx, typer and
