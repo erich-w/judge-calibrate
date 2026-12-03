@@ -1,5 +1,9 @@
 # judge-calibrate
 
+[![PyPI](https://img.shields.io/pypi/v/judge-calibrate)](https://pypi.org/project/judge-calibrate/)
+[![CI](https://github.com/erich-w/judge-calibrate/actions/workflows/ci.yml/badge.svg)](https://github.com/erich-w/judge-calibrate/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **How much should you trust your LLM-as-judge?** `judge-calibrate` measures a judge's agreement
 with human labels against the human–human ceiling, probes it for position, verbosity, scale and
 stability bias, and summarises the result in a one-page **Judge Card**.
@@ -286,8 +290,8 @@ injected one.
 ## Installation
 
 ```bash
-pip install "judge-calibrate @ git+https://github.com/erich-w/judge-calibrate"
-pip install "judge-calibrate[anthropic] @ git+https://github.com/erich-w/judge-calibrate"   # + the Anthropic client
+pip install judge-calibrate
+pip install "judge-calibrate[anthropic]"    # + the Anthropic client
 ```
 
 Requires Python ≥ 3.10. The runtime dependencies are numpy, scipy, pydantic, httpx, typer and
