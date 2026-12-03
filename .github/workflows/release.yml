@@ -1,11 +1,15 @@
 name: Release
 
-# Publishes to PyPI when a version tag (v*) is pushed. Uses PyPI trusted publishing:
-# configure the project on pypi.org (Publishing -> add GitHub publisher: this repo,
-# workflow `release.yml`, environment `pypi`) before the first release. No token needed.
+# Runs when a GitHub release is published (e.g. `gh release create v0.1.0`): checks that the tag
+# matches the package version, runs every check, builds the wheel and sdist and attaches them to
+# the release.
+#
+# PyPI publishing is off until the repository variable PYPI_PUBLISH is set to "true". Before
+# turning it on, add this repository as a trusted publisher on pypi.org (workflow `release.yml`,
+# environment `pypi`); no token is needed.
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -13,6 +17,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # attach the built files to the release
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -29,6 +35,10 @@ jobs:
       - run: uv run mypy src
       - run: uv run pytest -q
       - run: uv build
+      - name: Attach wheel and sdist to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -36,6 +46,7 @@ jobs:
 
   publish:
     needs: build
+    if: vars.PYPI_PUBLISH == 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
