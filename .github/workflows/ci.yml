@@ -35,3 +35,22 @@ jobs:
         run: uv run pytest -q
       - name: Offline demo
         run: uv run judgecal demo --quiet --out-dir judgecal_demo
+
+  latest-deps:
+    # The lockfile pins the versions above; a user installing from PyPI gets the newest versions
+    # the dependency ranges allow, so test those as well.
+    name: newest dependencies (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install the newest allowed versions
+        run: uv sync --all-extras --upgrade --python 3.12
+      - name: Versions
+        run: uv pip list | grep -iE '^(numpy|scipy|pydantic|httpx|typer|rich|anthropic) '
+      - name: Tests
+        run: uv run pytest -q
+      - name: Offline demo
+        run: uv run judgecal demo --quiet --out-dir judgecal_demo
