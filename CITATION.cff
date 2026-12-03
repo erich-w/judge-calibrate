@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use judge-calibrate in your research, please cite it as below."
+title: "judge-calibrate: how much should you trust your LLM-as-judge?"
+abstract: >-
+  Measures an LLM judge's agreement with human labels against the human ceiling, probes it for
+  position, verbosity, self-preference and other biases, and summarises the results in a
+  one-page Judge Card.
+type: software
+authors:
+  - given-names: Erich
+    alias: erich-w
+repository-code: "https://github.com/erich-w/judge-calibrate"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-03"
+keywords:
+  - LLM-as-judge
+  - LLM evaluation
+  - inter-rater agreement
+  - Cohen's kappa
+  - Krippendorff's alpha
+  - bias detection

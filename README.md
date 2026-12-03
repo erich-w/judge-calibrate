@@ -305,6 +305,22 @@ uv run mypy src
 CI runs all of the above plus `judgecal demo` on Python 3.10–3.12. The README screenshot is the
 demo card, rendered with `docs/render_card_html.py` and captured with headless Chrome.
 
+## Citation
+
+If `judge-calibrate` helps your work, please cite it (see [`CITATION.cff`](CITATION.cff)):
+
+```bibtex
+@software{judge_calibrate,
+  author  = {Erich},
+  title   = {judge-calibrate: how much should you trust your LLM-as-judge?},
+  year    = {2026},
+  url     = {https://github.com/erich-w/judge-calibrate},
+  version = {0.1.0}
+}
+```
+
+Please also cite the papers behind the metrics and probes you rely on (see [References](#references)).
+
 ## How it was built
 
 Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer, working
